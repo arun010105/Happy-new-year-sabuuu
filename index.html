@@ -1,799 +1,1608 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>The Final Embrace — New Year 2027 for Sabuu</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Final Embrace — A New Year Surprise for Sabuu</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Great Vibes, and Noto Serif Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Three.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
   <style>
     :root {
-      --bg-void: #04050c;
-      --gold: #f3d58d;
-      --gold-soft: rgba(243, 213, 141, 0.72);
-      --ivory: #fbf6ec;
-      --rose-glow: rgba(255, 198, 216, 0.75);
-      --font-serif: 'Cormorant Garamond', Georgia, serif;
-      --font-script: 'Great Vibes', cursive;
-      --font-nepali: 'Noto Serif Devanagari', serif;
+      --midnight: #0a1026;
+      --lavender: #2a1f4a;
+      --gold: #f4d08b;
+      --rose: #f2b6c1;
+      --ivory: #fff8ee;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: var(--bg-void); color: var(--ivory);
-      font-family: var(--font-serif);
-      user-select: none; -webkit-user-select: none;
-    }
-
-    #scene-canvas {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      display: block; z-index: 1; touch-action: manipulation;
-    }
-
-    .vignette {
-      position: fixed; inset: 0; pointer-events: none; z-index: 2;
-      background: radial-gradient(circle at 50% 48%, transparent 44%, rgba(3, 4, 11, 0.76) 100%);
-    }
-
-    .text-backdrop {
-      position: fixed; inset: 0; pointer-events: none; z-index: 4;
-      background: radial-gradient(ellipse at 50% 50%, rgba(4, 5, 14, 0.56) 0%, rgba(4, 5, 14, 0.18) 58%, transparent 100%);
-      opacity: 0; transition: opacity 1.2s ease;
-    }
-    .text-backdrop.active { opacity: 1; }
-
-    #overlay-layer {
-      position: fixed; inset: 0; z-index: 6; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: clamp(18px, 5vw, 48px); text-align: center;
-    }
-
-    .caption {
-      position: absolute; left: 50%; transform: translate(-50%, 10px);
-      width: min(92vw, 820px); opacity: 0;
-      transition: opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1), transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
-      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.9), 0 0 22px rgba(243, 213, 141, 0.25);
-    }
-    .caption.visible { opacity: 1; transform: translate(-50%, 0); }
-
-    .caption-reveal {
-      top: clamp(11%, 17vh, 22%);
-      font-family: var(--font-script);
-      font-size: clamp(1.85rem, 5.2vw, 3.5rem);
-      line-height: 1.32; color: var(--ivory);
-      letter-spacing: 0.015em;
-    }
-
-    .caption-nepali {
-      top: clamp(10%, 15vh, 20%);
-      display: flex; flex-direction: column; gap: 0.45rem;
-    }
-    .nepali-line {
-      font-family: var(--font-nepali);
-      font-size: clamp(1.55rem, 4.6vw, 3rem);
-      font-weight: 500; color: #fff6dc;
-      text-shadow: 0 0 26px rgba(243, 213, 141, 0.55), 0 6px 26px rgba(0, 0, 0, 0.95);
-    }
-    .english-sub {
-      font-family: var(--font-serif); font-style: italic;
-      font-size: clamp(1.15rem, 3vw, 1.9rem);
-      color: var(--gold); letter-spacing: 0.04em;
-    }
-
-    .caption-finale {
-      top: clamp(8%, 13vh, 17%);
-      display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
-    }
-    .ny-title {
-      font-family: var(--font-serif); font-weight: 600;
-      font-size: clamp(1.7rem, 5vw, 3.35rem);
-      letter-spacing: 0.16em; text-transform: uppercase;
-      color: #fff4d2;
-      text-shadow: 0 0 32px rgba(243, 213, 141, 0.65), 0 6px 28px rgba(0, 0, 0, 0.95);
-    }
-    .ny-year {
-      font-family: var(--font-script);
-      font-size: clamp(2rem, 5.6vw, 3.7rem);
-      color: #ffccd8;
-      text-shadow: 0 0 24px rgba(255, 165, 190, 0.55), 0 4px 20px rgba(0, 0, 0, 0.9);
-    }
-    .ny-wish {
-      max-width: 640px;
-      font-size: clamp(1.05rem, 2.7vw, 1.55rem);
-      font-style: italic; line-height: 1.55;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050814;
       color: var(--ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
     }
-    .ny-sign {
-      margin-top: 0.25rem;
-      font-size: clamp(0.95rem, 2.2vw, 1.25rem);
-      letter-spacing: 0.08em; color: var(--gold-soft);
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #121836 0%, #050814 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Subtle dark contrast veil used during Scene E & F for crisp typography */
+    #cinema-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 36%, rgba(8, 11, 28, 0.54) 0%, rgba(5, 8, 20, 0.25) 55%, rgba(5, 8, 20, 0.68) 100%);
+      opacity: 0;
+      transition: opacity 2.2s ease;
+    }
+
+    /* Soft cinematic vignette */
+    #vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(4,6,16,0.58) 100%);
+    }
+
+    /* Intro Overlay: Single pulsing golden particle + inviting start button */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at 50% 50%, #0d1228 0%, #040611 72%, #020309 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.8s ease;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-spark-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 34px;
+    }
+
+    .intro-spark-core {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff6dc;
+      box-shadow:
+        0 0 14px 4px rgba(244, 208, 139, 0.95),
+        0 0 34px 12px rgba(244, 208, 139, 0.45),
+        0 0 70px 28px rgba(242, 182, 193, 0.18);
+      animation: sparkPulse 2.8s ease-in-out infinite;
+    }
+
+    .intro-spark-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 208, 139, 0.32);
+      animation: ringPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes sparkPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.38); opacity: 1; }
+    }
+
+    @keyframes ringPulse {
+      0% { transform: scale(0.75); opacity: 0.65; }
+      70%, 100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .intro-dedication {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.4vw, 1.25rem);
+      letter-spacing: 0.14em;
+      color: rgba(255, 248, 238, 0.72);
+      margin-bottom: 26px;
+      font-weight: 300;
+    }
+
+    #start-btn {
+      position: relative;
+      background: linear-gradient(135deg, rgba(244, 208, 139, 0.16), rgba(242, 182, 193, 0.1));
+      border: 1px solid rgba(244, 208, 139, 0.55);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.8vw, 1.28rem);
+      letter-spacing: 0.1em;
+      padding: 15px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(244, 208, 139, 0.15), inset 0 0 18px rgba(255, 248, 238, 0.06);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+
+    #start-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(244, 208, 139, 0.9);
+      box-shadow: 0 12px 38px rgba(244, 208, 139, 0.32), inset 0 0 22px rgba(244, 208, 139, 0.16);
+      background: linear-gradient(135deg, rgba(244, 208, 139, 0.24), rgba(242, 182, 193, 0.16));
+    }
+
+    #start-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Typography Overlay Layer */
+    #story-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(24px, 6vh, 64px) clamp(18px, 5vw, 48px) 84px;
+      text-align: center;
+    }
+
+    .scene-text {
+      position: absolute;
+      left: 50%;
+      width: min(92vw, 820px);
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .scene-text.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Scene A: Handwritten reveal line */
+    #text-scene-a {
+      top: clamp(12%, 15vh, 18%);
+    }
+
+    .handwritten {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.9rem, 5.2vw, 3.6rem);
+      line-height: 1.32;
+      color: var(--ivory);
+      font-weight: 400;
+      text-shadow:
+        0 0 18px rgba(244, 208, 139, 0.45),
+        0 2px 24px rgba(5, 8, 20, 0.85);
+      letter-spacing: 0.02em;
+    }
+
+    /* Scene E: Exact Nepali love message */
+    #text-scene-e {
+      top: clamp(10%, 14vh, 19%);
+    }
+
+    .nepali-text {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: clamp(1.75rem, 4.9vw, 3.35rem);
+      font-weight: 500;
+      line-height: 1.5;
+      color: #fff6e0;
+      text-shadow:
+        0 0 24px rgba(244, 208, 139, 0.62),
+        0 0 48px rgba(242, 182, 193, 0.28),
+        0 3px 18px rgba(4, 6, 16, 0.92);
+      margin-bottom: 14px;
+    }
+
+    .nepali-translation {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.18rem, 3vw, 1.9rem);
+      color: rgba(255, 248, 238, 0.92);
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 16px rgba(4, 6, 16, 0.92);
+    }
+
+    /* Scene F: Final New Year Reveal */
+    #text-scene-f {
+      top: clamp(7%, 10vh, 14%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1.2vh, 14px);
+    }
+
+    .ny-line {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ny-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ny-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.75rem, 5.2vw, 3.45rem);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: #fff4d4;
+      text-shadow:
+        0 0 22px rgba(244, 208, 139, 0.72),
+        0 0 46px rgba(244, 208, 139, 0.32),
+        0 3px 18px rgba(4, 6, 16, 0.92);
+    }
+
+    .ny-year {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.8rem, 4.4vw, 2.9rem);
+      color: var(--rose);
+      text-shadow:
+        0 0 18px rgba(242, 182, 193, 0.65),
+        0 2px 16px rgba(4, 6, 16, 0.9);
+    }
+
+    .ny-wish {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.45vw, 1.45rem);
+      max-width: 640px;
+      color: rgba(255, 248, 238, 0.92);
+      line-height: 1.45;
+      text-shadow: 0 2px 14px rgba(4, 6, 16, 0.95);
+    }
+
+    .ny-sig {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 2vw, 1.12rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(244, 208, 139, 0.88);
+      text-shadow: 0 2px 12px rgba(4, 6, 16, 0.95);
+      margin-top: 2px;
+    }
+
+    .ny-closing {
+      font-family: 'Noto Serif Devanagari', 'Cormorant Garamond', serif;
+      font-size: clamp(0.95rem, 2.3vw, 1.32rem);
+      color: #fff6e4;
+      text-shadow: 0 0 16px rgba(244, 208, 139, 0.55), 0 2px 12px rgba(4, 6, 16, 0.95);
+      margin-top: 4px;
     }
 
     #replay-btn {
-      position: fixed; bottom: clamp(24px, 5vh, 48px); left: 50%;
-      transform: translate(-50%, 14px); z-index: 12;
-      pointer-events: none; opacity: 0;
-      background: rgba(14, 16, 30, 0.72);
-      border: 1px solid rgba(243, 213, 141, 0.48);
-      color: var(--ivory); backdrop-filter: blur(10px);
-      padding: 0.72rem 1.65rem; border-radius: 999px;
-      font-family: var(--font-serif); font-size: clamp(0.98rem, 2.4vw, 1.2rem);
-      letter-spacing: 0.05em; cursor: pointer;
-      transition: opacity 1s ease, transform 1s ease, background 0.3s ease;
+      pointer-events: auto;
+      margin-top: clamp(10px, 2vh, 20px);
+      background: rgba(12, 16, 38, 0.52);
+      border: 1px solid rgba(244, 208, 139, 0.58);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(0.96rem, 2.2vw, 1.14rem);
+      letter-spacing: 0.06em;
+      padding: 11px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 20px rgba(244, 208, 139, 0.16);
+      transition: opacity 1.4s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
-    #replay-btn.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    #replay-btn:hover { background: rgba(243, 213, 141, 0.18); }
 
-    #start-gate {
-      position: fixed; inset: 0; z-index: 20;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 1.15rem; padding: 24px; text-align: center;
-      background: radial-gradient(circle at 50% 45%, #12152b 0%, #05060e 75%);
-      transition: opacity 1.1s ease, visibility 1.1s ease;
+    #replay-btn:hover {
+      border-color: rgba(244, 208, 139, 0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(244, 208, 139, 0.28);
     }
-    #start-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .gate-kicker {
-      font-size: 0.85rem; letter-spacing: 0.28em; text-transform: uppercase;
-      color: var(--gold-soft);
-    }
-    .gate-title {
-      font-family: var(--font-script);
-      font-size: clamp(2.6rem, 8vw, 4.6rem);
-      color: var(--ivory); line-height: 1.15;
-    }
-    .gate-btn {
-      margin-top: 0.5rem;
-      background: linear-gradient(135deg, rgba(243, 213, 141, 0.22), rgba(255, 204, 218, 0.14));
-      border: 1px solid rgba(243, 213, 141, 0.65);
-      color: var(--ivory); padding: 0.85rem 2.3rem; border-radius: 999px;
-      font-family: var(--font-serif); font-size: 1.15rem; letter-spacing: 0.1em;
-      cursor: pointer; transition: transform 0.25s ease, box-shadow 0.25s ease;
-      box-shadow: 0 0 30px rgba(243, 213, 141, 0.2);
-    }
-    .gate-btn:hover { transform: scale(1.03); box-shadow: 0 0 40px rgba(243, 213, 141, 0.35); }
-    .gate-note { font-size: 0.9rem; color: rgba(251, 246, 236, 0.62); font-style: italic; }
 
-    .audio-controls {
-      position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
-      z-index: 15; display: flex; gap: 8px;
+    /* Subtle top-right audio toggle */
+    #audio-toggle {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 25;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 208, 139, 0.35);
+      background: rgba(10, 16, 38, 0.42);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease, border-color 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
     }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 1px solid rgba(243, 213, 141, 0.35);
-      background: rgba(10, 12, 24, 0.62); color: var(--ivory);
-      backdrop-filter: blur(8px); cursor: pointer; font-size: 1rem;
-      display: grid; place-items: center;
+
+    #audio-toggle.active {
+      opacity: 0.85;
+      pointer-events: auto;
     }
-    #audio-file-input { display: none; }
+
+    #audio-toggle:hover {
+      opacity: 1;
+      border-color: rgba(244, 208, 139, 0.8);
+      transform: scale(1.06);
+    }
+
+    /* Discreet optional local MP3 upload button next to audio toggle */
+    #upload-mp3-btn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: calc(max(16px, env(safe-area-inset-right)) + 52px);
+      z-index: 25;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 208, 139, 0.35);
+      background: rgba(10, 16, 38, 0.42);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease, border-color 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #upload-mp3-btn.active {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+
+    #upload-mp3-btn:hover {
+      opacity: 1;
+      border-color: rgba(244, 208, 139, 0.8);
+      transform: scale(1.06);
+    }
+
+    /* Subtle bottom progress bar + hover/tap scene dots */
+    #timeline-ui {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    #timeline-ui.active {
+      opacity: 1;
+    }
+
+    .scene-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.25;
+      transition: opacity 0.4s ease;
+      pointer-events: auto;
+    }
+
+    body:hover .scene-dots,
+    .scene-dots:hover,
+    .scene-dots.touch-show {
+      opacity: 0.9;
+    }
+
+    .scene-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 248, 238, 0.38);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .scene-dot.current {
+      background: var(--gold);
+      transform: scale(1.45);
+      box-shadow: 0 0 10px rgba(244, 208, 139, 0.85);
+    }
+
+    .progress-track {
+      width: min(86vw, 420px);
+      height: 1.5px;
+      background: rgba(255, 248, 238, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(244, 208, 139, 0.65), rgba(242, 182, 193, 0.92), rgba(255, 248, 238, 0.95));
+      box-shadow: 0 0 10px rgba(244, 208, 139, 0.6);
+      border-radius: 999px;
+    }
+
+    /* WebGL Fallback */
+    #webgl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(circle at center, #1b1738 0%, #070a18 100%);
+    }
+
+    #webgl-fallback h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.6rem;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    #webgl-fallback p {
+      font-size: 1.2rem;
+      max-width: 520px;
+      line-height: 1.6;
+      color: var(--ivory);
+    }
   </style>
 </head>
 <body>
+
+  <!-- Three.js WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+  <div id="vignette"></div>
+  <div id="cinema-veil"></div>
+
+  <!-- STRICT AUDIO: Single HTML5 Audio Element ONLY ("Until i found you.mp3") -->
   <audio id="bgMusic" src="Until i found you.mp3" loop preload="auto"></audio>
+  <input id="mp3-file-input" type="file" accept="audio/*" style="display:none;" />
 
-  <canvas id="scene-canvas"></canvas>
-  <div class="vignette"></div>
-  <div id="text-backdrop" class="text-backdrop"></div>
-
-  <div class="audio-controls">
-    <button id="mute-btn" class="icon-btn" title="Mute / Unmute">♪</button>
-    <label for="audio-file-input" class="icon-btn" title="Load Until i found you.mp3">＋</label>
-    <input id="audio-file-input" type="file" accept="audio/*" />
+  <!-- Intro Overlay -->
+  <div id="intro-overlay">
+    <div class="intro-spark-wrap">
+      <div class="intro-spark-ring"></div>
+      <div class="intro-spark-core"></div>
+    </div>
+    <div class="intro-dedication">For Sabuu &middot; Midnight, New Year 2027</div>
+    <button id="start-btn" type="button">Tap to Begin Our Final Moment &#9825;</button>
   </div>
 
-  <div id="overlay-layer">
-    <div id="cap-reveal" class="caption caption-reveal">
-      Before this year ends, there's one last thing I want you to feel...
+  <!-- Story Typography Overlay -->
+  <div id="story-layer">
+    <!-- Scene A -->
+    <div id="text-scene-a" class="scene-text">
+      <div class="handwritten">Before this year ends, there's one last thing I want you to feel...</div>
     </div>
 
-    <div id="cap-nepali" class="caption caption-nepali">
-      <div class="nepali-line">म तिमीलाई धेरै धेरै माया गर्छु।</div>
-      <div class="english-sub">I love you so, so much.</div>
+    <!-- Scene E -->
+    <div id="text-scene-e" class="scene-text">
+      <div class="nepali-text">म तिमीलाई धेरै धेरै माया गर्छु।</div>
+      <div class="nepali-translation">I love you so, so much.</div>
     </div>
 
-    <div id="cap-finale" class="caption caption-finale">
-      <div class="ny-title">HAPPY NEW YEAR, SABUU!</div>
-      <div class="ny-year">Welcome to 2027 ❤️</div>
-      <div class="ny-wish">May this year bring you every beautiful thing your heart deserves.</div>
-      <div class="ny-sign">Made with love, just for you.</div>
+    <!-- Scene F -->
+    <div id="text-scene-f" class="scene-text">
+      <div id="ny-1" class="ny-line ny-title">HAPPY NEW YEAR, SABUU!</div>
+      <div id="ny-2" class="ny-line ny-year">Welcome to 2027 &#10084;&#65039;</div>
+      <div id="ny-3" class="ny-line ny-wish">May this year bring you every beautiful thing your heart deserves.</div>
+      <div id="ny-4" class="ny-line ny-sig">Made with love, just for you.</div>
+      <div id="ny-5" class="ny-line ny-closing">Happy New Year, Sabuu. <span style="font-family:'Noto Serif Devanagari',serif;">म तिमीलाई धेरै धेरै माया गर्छु।</span> &#10084;&#65039;</div>
+      <button id="replay-btn" class="ny-line" type="button">Experience our little magic again &#9825;</button>
     </div>
   </div>
 
-  <button id="replay-btn" type="button">Experience our little magic again ♡</button>
+  <!-- Mute / Unmute Toggle -->
+  <button id="audio-toggle" type="button" aria-label="Toggle sound">
+    <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
 
-  <div id="start-gate">
-    <div class="gate-kicker">New Year 2027 Finale</div>
-    <div class="gate-title">For Sabuu</div>
-    <button id="start-btn" class="gate-btn" type="button">Begin Our Finale</button>
-    <div class="gate-note">Plays Until i found you.mp3 after your tap</div>
+  <!-- Discreet Optional Local MP3 Upload Button -->
+  <button id="upload-mp3-btn" type="button" aria-label="Load local MP3" title="Pick 'Until i found you.mp3' from your device">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+  </button>
+
+  <!-- Minimal Timeline Progress & Scene Jump Dots -->
+  <div id="timeline-ui">
+    <div class="scene-dots" id="scene-dots" aria-label="Scene navigation">
+      <button class="scene-dot current" data-time="0" title="The Reveal"></button>
+      <button class="scene-dot" data-time="11" title="The Approach"></button>
+      <button class="scene-dot" data-time="21" title="The Deep Hug"></button>
+      <button class="scene-dot" data-time="39" title="The Gentle Kiss"></button>
+      <button class="scene-dot" data-time="51" title="Love Message"></button>
+      <button class="scene-dot" data-time="65" title="New Year 2027"></button>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
+  <!-- WebGL Fallback -->
+  <div id="webgl-fallback">
+    <h2>Happy New Year, Sabuu</h2>
+    <p>
+      Your device doesn't support 3D WebGL rendering, so here is my message straight from the heart:<br><br>
+      <strong style="font-family:'Noto Serif Devanagari',serif; font-size:1.5rem; color:#f4d08b;">म तिमीलाई धेरै धेरै माया गर्छु।</strong><br>
+      <em>I love you so, so much.</em><br><br>
+      Welcome to 2027 &#10084;&#65039; May this year bring you every beautiful thing your heart deserves.
+    </p>
+  </div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+  <script>
+  (() => {
+    'use strict';
 
-    const canvas = document.getElementById('scene-canvas');
-    const audioEl = document.getElementById('bgMusic');
-    const muteBtn = document.getElementById('mute-btn');
-    const fileInput = document.getElementById('audio-file-input');
-    const startGate = document.getElementById('start-gate');
-    const startBtn = document.getElementById('start-btn');
-    const replayBtn = document.getElementById('replay-btn');
-    const textBackdrop = document.getElementById('text-backdrop');
-
-    const capReveal = document.getElementById('cap-reveal');
-    const capNepali = document.getElementById('cap-nepali');
-    const capFinale = document.getElementById('cap-finale');
-
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
-
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x060816);
-    scene.fog = new THREE.FogExp2(0x090c20, 0.032);
-
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 180);
-    camera.position.set(0, 1.85, 9.5);
-
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      isMobile ? 0.42 : 0.58,
-      0.65,
-      0.78
-    );
-    composer.addPass(bloomPass);
-
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight(0x6c79c9, 0x1b1426, 0.72);
-    scene.add(hemiLight);
-
-    const moonLight = new THREE.DirectionalLight(0xd9e4ff, 1.45);
-    moonLight.position.set(-7, 12, -9);
-    moonLight.castShadow = true;
-    moonLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
-    moonLight.shadow.camera.near = 2;
-    moonLight.shadow.camera.far = 35;
-    const d = 8;
-    moonLight.shadow.camera.left = -d; moonLight.shadow.camera.right = d;
-    moonLight.shadow.camera.top = d; moonLight.shadow.camera.bottom = -d;
-    moonLight.shadow.bias = -0.0005;
-    scene.add(moonLight);
-
-    // Dedicated rim light so Character A's Z-Black suit never crushes into black
-    const rimLight = new THREE.DirectionalLight(0xf3d58d, 1.15);
-    rimLight.position.set(6, 4.5, -5);
-    scene.add(rimLight);
-
-    const warmGardenLight = new THREE.PointLight(0xffcf87, 2.2, 14, 1.6);
-    warmGardenLight.position.set(0, 2.1, 1.2);
-    scene.add(warmGardenLight);
-
-    const auraLight = new THREE.PointLight(0xffd796, 0, 7.5, 1.8);
-    auraLight.position.set(0, 1.45, 0);
-    scene.add(auraLight);
-
-    // Sky dome + Moon
-    const skyGeo = new THREE.SphereGeometry(75, 32, 24);
-    const skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uTop: { value: new THREE.Color(0x040510) },
-        uMid: { value: new THREE.Color(0x161433) },
-        uHorizon: { value: new THREE.Color(0x2b2047) }
-      },
-      vertexShader: `
-        varying vec3 vPos;
-        void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-      `,
-      fragmentShader: `
-        uniform vec3 uTop, uMid, uHorizon;
-        varying vec3 vPos;
-        void main() {
-          float h = clamp(normalize(vPos).y * 0.5 + 0.5, 0.0, 1.0);
-          vec3 col = mix(uHorizon, uMid, smoothstep(0.45, 0.68, h));
-          col = mix(col, uTop, smoothstep(0.68, 0.96, h));
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `
+    // -------------------------------------------------------------------------
+    // Center Romantic Stage (raised circular stage with champagne-gold rim)
+    // -------------------------------------------------------------------------
+    const stageGroup = new THREE.Group();
+    const stageMat = new THREE.MeshStandardMaterial({
+      color: 0x221b2b,
+      roughness: 0.28,
+      metalness: 0.35
     });
-    scene.add(new THREE.Mesh(skyGeo, skyMat));
+    const stageBase = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, 0.14, 64), stageMat);
+    stageBase.position.y = 0.07;
+    stageBase.receiveShadow = true;
+    stageGroup.add(stageBase);
 
-    const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(2.6, 32, 32),
-      new THREE.MeshBasicMaterial({ color: 0xfff3d1 })
+    const stageRimMat = new THREE.MeshStandardMaterial({
+      color: 0xf4d08b,
+      emissive: 0xc29342,
+      emissiveIntensity: 0.45,
+      roughness: 0.25,
+      metalness: 0.85
+    });
+    const stageRim = new THREE.Mesh(new THREE.TorusGeometry(2.31, 0.032, 12, 80), stageRimMat);
+    stageRim.rotation.x = Math.PI / 2;
+    stageRim.position.y = 0.14;
+    stageGroup.add(stageRim);
+
+    const stageGlowRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.35, 2.68, 64),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe4a8,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
     );
-    moon.position.set(-14, 15, -42);
-    scene.add(moon);
+    stageGlowRing.rotation.x = -Math.PI / 2;
+    stageGlowRing.position.y = 0.025;
+    stageGroup.add(stageGlowRing);
 
-    // Ground & Garden
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(36, 64),
-      new THREE.MeshStandardMaterial({ color: 0x0c1120, roughness: 0.95, metalness: 0.05 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // Floral garland accents around the stage edge
+    const garlandColors = [0xf2b6c1, 0xfff0df, 0xf4d08b, 0xd8b4f8, 0xf4c430];
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const fc = garlandColors[i % garlandColors.length];
+      const blossom = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.085, 1),
+        new THREE.MeshStandardMaterial({ color: fc, emissive: fc, emissiveIntensity: 0.28, roughness: 0.45 })
+      );
+      blossom.position.set(Math.cos(a) * 2.38, 0.09, Math.sin(a) * 2.38);
+      stageGroup.add(blossom);
+    }
+    scene.add(stageGroup);
 
-    const gardenGroup = new THREE.Group();
-    scene.add(gardenGroup);
-
-    const flowerColors = [0xffb7ce, 0xf7e7b4, 0xd8b8ff, 0xfff5e4, 0xf4c430];
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0x163329, roughness: 0.85 });
-    for (let i = 0; i < (isMobile ? 85 : 150); i++) {
+    // Dense Lush Blooming Garden surrounding the stage
+    const flowerColors = [0xf2b6c1, 0xfff0dc, 0xf4d08b, 0xd8b4f8, 0xe88ca5, 0xf4c430];
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x193129, roughness: 0.85 });
+    for (let i = 0; i < (isMobile ? 95 : 170); i++) {
       const angle = Math.random() * Math.PI * 2;
-      const radius = 1.65 + Math.random() * 14.5;
-      const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius;
-      const h = 0.22 + Math.random() * 0.55;
-
+      const dist = 2.65 + Math.random() * 11.5;
+      const fx = Math.cos(angle) * dist;
+      const fz = Math.sin(angle) * dist;
+      if (fz < -3.2 && Math.hypot(fx, fz + 8.8) < 6.4) continue;
       const fGroup = new THREE.Group();
-      fGroup.position.set(x, 0, z);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, h, 5), stemMat);
-      stem.position.y = h * 0.5;
+      const h = 0.24 + Math.random() * 0.48;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, h, 6), stemMat);
+      stem.position.y = h / 2;
       fGroup.add(stem);
-
-      const petalMat = new THREE.MeshStandardMaterial({
-        color: flowerColors[i % flowerColors.length],
-        emissive: flowerColors[i % flowerColors.length],
-        emissiveIntensity: 0.14,
-        roughness: 0.55
-      });
-      const bloom = new THREE.Mesh(new THREE.ConeGeometry(0.11 + Math.random() * 0.09, 0.16, 6), petalMat);
-      bloom.position.y = h + 0.05;
-      bloom.rotation.x = Math.PI;
+      const fc = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+      const bloom = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.11 + Math.random() * 0.1, 1),
+        new THREE.MeshStandardMaterial({ color: fc, emissive: fc, emissiveIntensity: 0.22, roughness: 0.5 })
+      );
+      bloom.position.y = h;
+      bloom.scale.set(1.2, 0.72, 1.2);
       fGroup.add(bloom);
-      gardenGroup.add(fGroup);
+      fGroup.position.set(fx, 0, fz);
+      scene.add(fGroup);
     }
+      // Stylized Realistic Head with sculpted nose, lips, ears, eyebrows & almond eyes
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 22), skinMat);
+      skull.scale.set(0.9, 1.08, 0.96);
+      skull.position.y = 0.13;
+      skull.castShadow = true;
+      head.add(skull);
 
-    // Particles: Stars, Fireflies, Petals, Hearts, Fireworks
-    function makePoints(count, color, size, spreadFn) {
-      const pos = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        const [x, y, z] = spreadFn(i);
-        pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const mat = new THREE.PointsMaterial({
-        color, size, transparent: true, opacity: 0.85,
-        blending: THREE.AdditiveBlending, depthWrite: false
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.068, 8), skinMat);
+      nose.position.set(0, 0.125, 0.145);
+      nose.rotation.x = Math.PI / 2 - 0.18;
+      head.add(nose);
+
+      const lipMat = new THREE.MeshStandardMaterial({ color: isDress ? 0xc76b76 : 0xb5756e, roughness: 0.45 });
+      const lips = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), lipMat);
+      lips.scale.set(1.35, 0.42, 0.55);
+      lips.position.set(0, 0.072, 0.132);
+      head.add(lips);
+
+      [-1, 1].forEach(side => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), skinMat);
+        ear.scale.set(0.45, 1.05, 0.75);
+        ear.position.set(side * 0.136, 0.125, -0.01);
+        head.add(ear);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.008, 0.012), hairMat);
+        brow.position.set(side * 0.048, 0.172, 0.13);
+        brow.rotation.z = side * -0.06;
+        head.add(brow);
       });
-      const pts = new THREE.Points(geo, mat);
-      scene.add(pts);
-      return pts;
-    }
 
-    const stars = makePoints(isMobile ? 900 : 1800, 0xfff8e7, 0.18, () => {
-      const r = 38 + Math.random() * 28;
-      const t = Math.random() * Math.PI * 2;
-      const p = Math.random() * Math.PI * 0.48;
-      return [r * Math.sin(p) * Math.cos(t), Math.max(2, r * Math.cos(p)), r * Math.sin(p) * Math.sin(t)];
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), eyeMat);
+      leftEye.position.set(-0.048, 0.142, 0.134);
+      leftEye.scale.set(1.1, 0.78, 0.5);
+      head.add(leftEye);
+
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), eyeMat);
+      rightEye.position.set(0.048, 0.142, 0.134);
+      rightEye.scale.set(1.1, 0.78, 0.5);
+      head.add(rightEye);
+
+      // Tiny specular catchlights
+      const catchMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const clL = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 6), catchMat);
+      clL.position.set(-0.043, 0.147, 0.142);
+      head.add(clL);
+      const clR = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 6), catchMat);
+      clR.position.set(0.053, 0.147, 0.142);
+      head.add(clR);
+
+      // Distinct Hair: Lush 50-cluster CURLY HAIR crown for Male; Long layered waves for Sabuu
+      let hairSwayGroup = null;
+      if (isDress) {
+        const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.162, 20, 16), hairMat);
+        hairCap.position.set(0, 0.165, -0.018);
+        hairCap.scale.set(0.95, 1.02, 1.0);
+        head.add(hairCap);
+        hairSwayGroup = new THREE.Group();
+        hairSwayGroup.position.set(0, 0.14, -0.08);
+        head.add(hairSwayGroup);
+        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.19, 0.44, 16), hairMat);
+        backHair.position.set(0, -0.15, -0.015);
+        backHair.scale.set(1.0, 1.0, 0.65);
+        hairSwayGroup.add(backHair);
+        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), accentMat);
+        pin.position.set(0.11, 0.21, -0.06);
+        head.add(pin);
+      } else {
+        // Lush curly hair crown with 50 overlapping matte dark-brown/black curl clusters
+        const curlGroup = new THREE.Group();
+        const curlMat = new THREE.MeshStandardMaterial({ color: 0x161110, roughness: 0.82, metalness: 0.04 });
+        for (let i = 0; i < 50; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.random() * (Math.PI * 0.56);
+          const r = 0.142 + Math.random() * 0.024;
+          const curl = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(0.036 + Math.random() * 0.016, 1),
+            curlMat
+          );
+          curl.position.set(
+            r * Math.sin(phi) * Math.cos(theta),
+            0.145 + r * Math.cos(phi) * 0.92,
+            r * Math.sin(phi) * Math.sin(theta) - 0.01
+          );
+          curlGroup.add(curl);
+        }
+        head.add(curlGroup);
+      }
+      g.position.set(x, 0, z);
+      scene.add(g);
+      lanterns.push({ halo, pt, baseOpacity: 0.65, phase: Math.random() * Math.PI * 2 });
     });
 
-    const fireflies = makePoints(isMobile ? 120 : 240, 0xffe08a, 0.12, () => [
-      (Math.random() - 0.5) * 20, 0.4 + Math.random() * 4.5, (Math.random() - 0.5) * 18
-    ]);
+    // -------------------------------------------------------------------------
+    // FULL ~60-SECOND CONTINUOUS CINEMATIC TIMELINE
+    // 0-6s: Reveal | 6-12s: Approach | 12-26s: Deep Hug | 26-38s: Slow Dance
+    // 38-44s: Gentle Kiss | 44-52s: Nepali Message | 52-60s+: Fireworks Finale
+    // -------------------------------------------------------------------------
+    const T_SCENE_A = 0;
+    const T_SCENE_B = 6;
+    const T_SCENE_C = 12;
+    const T_SCENE_D = 26;
+    const T_SCENE_E = 38;
+    const T_SCENE_F = 44;
+    const T_SCENE_G = 52;
+    const T_TOTAL   = 60;
+        outfitRoughness = 0.4,
+        outfitMetalness = 0.35,
+        emissiveColor = 0x000000,
+        emissiveIntensity = 0.0,
+        isDress = false
+      } = opts;
 
-    const petals = makePoints(isMobile ? 90 : 180, 0xffc6da, 0.15, () => [
-      (Math.random() - 0.5) * 14, Math.random() * 8, (Math.random() - 0.5) * 12
-    ]);
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.56, metalness: 0.04 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.62, metalness: 0.12 });
+      const outfitMat = new THREE.MeshStandardMaterial({
+        color: outfitPrimary,
+        roughness: outfitRoughness,
+        metalness: outfitMetalness,
+        emissive: emissiveColor,
+        emissiveIntensity
+      });
+      const accentMat = new THREE.MeshStandardMaterial({ color: outfitAccent, roughness: 0.32, metalness: 0.48 });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x191215 });
 
-    const hearts = makePoints(isMobile ? 45 : 90, 0xff8fb3, 0.2, () => [
-      (Math.random() - 0.5) * 5.5, 0.8 + Math.random() * 3.2, (Math.random() - 0.5) * 4.5
-    ]);
-    hearts.material.opacity = 0;
-
-    // Articulated Characters
-    function buildCharacter({ isSabuu }) {
       const root = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: isSabuu ? 0xf2c6ad : 0xe5b498, roughness: 0.62 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: 0x18141c, roughness: 0.52, metalness: 0.08 });
+      root.scale.setScalar(heightScale);
 
-      // Outfits: Character A = Z-Black tailored suit; Character B (Sabuu) = radiant warm yellow gown
-      const primaryMat = isSabuu
-        ? new THREE.MeshStandardMaterial({ color: 0xf4c430, emissive: 0x3b2800, emissiveIntensity: 0.24, roughness: 0.42, metalness: 0.08 })
-        : new THREE.MeshStandardMaterial({ color: 0x0a0a0d, roughness: 0.46, metalness: 0.18 });
-      const accentMat = isSabuu
-        ? new THREE.MeshStandardMaterial({ color: 0xfff3c4, roughness: 0.35, metalness: 0.25 })
-        : new THREE.MeshStandardMaterial({ color: 0x22242c, roughness: 0.32, metalness: 0.35 });
-
-      const hips = new THREE.Group();
-      hips.position.y = isSabuu ? 0.92 : 0.98;
-      root.add(hips);
+      const pelvis = new THREE.Group();
+      pelvis.position.set(0, 0.92, 0);
+      root.add(pelvis);
 
       const spine = new THREE.Group();
-      hips.add(spine);
-      const chest = new THREE.Group();
-      chest.position.y = 0.28;
-      spine.add(chest);
+      pelvis.add(spine);
 
-      const torso = new THREE.Mesh(
-        new THREE.CapsuleGeometry(isSabuu ? 0.15 : 0.185, 0.34, 8, 16),
-        primaryMat
+      const lowerTorso = new THREE.Mesh(
+        new THREE.CylinderGeometry(isDress ? 0.122 : 0.142, isDress ? 0.148 : 0.132, 0.24, 18),
+        outfitMat
       );
-      torso.position.y = 0.18;
-      torso.castShadow = true;
-      chest.add(torso);
+      lowerTorso.position.y = 0.12;
+      lowerTorso.castShadow = true;
+      spine.add(lowerTorso);
 
-      // Lapel / Gown sash accent
-      const accent = new THREE.Mesh(
-        new THREE.BoxGeometry(isSabuu ? 0.32 : 0.16, 0.26, 0.06),
+      const waistBelt = new THREE.Mesh(
+        new THREE.CylinderGeometry(isDress ? 0.128 : 0.142, isDress ? 0.128 : 0.142, 0.04, 18),
         accentMat
       );
-      accent.position.set(0, 0.24, isSabuu ? 0.11 : 0.15);
-      chest.add(accent);
+      waistBelt.position.y = 0.21;
+      spine.add(waistBelt);
 
-      // Lower body: Gown skirt for Sabuu, tailored trousers for Character A
-      const skirtPivot = new THREE.Group();
-      hips.add(skirtPivot);
-      if (isSabuu) {
-        const skirt = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.17, 0.56, 0.94, 24, 1, true),
-          primaryMat
-        );
-        skirt.material.side = THREE.DoubleSide;
-        skirt.position.y = -0.46;
-        skirt.castShadow = true;
-        skirtPivot.add(skirt);
-      } else {
-        for (const side of [-1, 1]) {
-          const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.76, 6, 12), primaryMat);
-          leg.position.set(side * 0.105, -0.47, 0);
-          leg.castShadow = true;
-          skirtPivot.add(leg);
-        }
+      const chest = new THREE.Group();
+      chest.position.set(0, 0.22, 0);
+      spine.add(chest);
+
+      const upperTorso = new THREE.Mesh(
+        new THREE.CylinderGeometry(isDress ? 0.16 : 0.19, isDress ? 0.122 : 0.142, 0.32, 18),
+        outfitMat
+      );
+      upperTorso.position.y = 0.16;
+      upperTorso.castShadow = true;
+      chest.add(upperTorso);
+
+      // Subtle satin-black suit lapel accents for Character A
+      if (!isDress) {
+        const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.22, 0.02), accentMat);
+        lapelL.position.set(-0.05, 0.21, 0.148);
+        lapelL.rotation.z = -0.24;
+        chest.add(lapelL);
+        const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.22, 0.02), accentMat);
+        lapelR.position.set(0.05, 0.21, 0.148);
+        lapelR.rotation.z = 0.24;
+        chest.add(lapelR);
+      }
+
+      // Layered swaying yellow gown skirt for Sabuu
+      let skirtGroup = null;
+      if (isDress) {
+        skirtGroup = new THREE.Group();
+        pelvis.add(skirtGroup);
+        const skirtOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.35, 0.88, 24), outfitMat);
+        skirtOuter.position.y = -0.39;
+        skirtOuter.castShadow = true;
+        skirtGroup.add(skirtOuter);
+
+        const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.015, 8, 28), accentMat);
+        skirtTrim.rotation.x = Math.PI / 2;
+        skirtTrim.position.y = -0.82;
+        skirtGroup.add(skirtTrim);
       }
 
       // Neck & Head
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 10), skinMat);
-      neck.position.y = 0.42;
+      const neck = new THREE.Group();
+      neck.position.set(0, 0.34, 0);
       chest.add(neck);
 
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.12, 12), skinMat);
+      neckMesh.position.y = 0.05;
+      neck.add(neckMesh);
+
       const head = new THREE.Group();
-      head.position.y = 0.58;
-      chest.add(head);
+      head.position.set(0, 0.11, 0);
+      neck.add(head);
 
-      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), skinMat);
-      headMesh.scale.set(0.94, 1.08, 0.98);
-      headMesh.castShadow = true;
-      head.add(headMesh);
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 22, 20), skinMat);
+      skull.scale.set(0.92, 1.06, 0.96);
+      skull.position.y = 0.13;
+      skull.castShadow = true;
+      head.add(skull);
 
-      const hairPivot = new THREE.Group();
-      head.add(hairPivot);
-      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.65), hairMat);
-      hairCap.position.y = 0.02;
-      hairPivot.add(hairCap);
-      if (isSabuu) {
-        const hairBack = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.44, 14), hairMat);
-        hairBack.position.set(0, -0.18, -0.09);
-        hairBack.rotation.x = 0.18;
-        hairPivot.add(hairBack);
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), eyeMat);
+      leftEye.position.set(-0.05, 0.14, 0.136);
+      leftEye.scale.set(1, 0.82, 0.5);
+      head.add(leftEye);
+
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), eyeMat);
+      rightEye.position.set(0.05, 0.14, 0.136);
+      rightEye.scale.set(1, 0.82, 0.5);
+      head.add(rightEye);
+
+      // Stylized Hair with secondary sway pivot
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.166, 20, 16), hairMat);
+      hairCap.position.set(0, 0.165, -0.018);
+      hairCap.scale.set(0.96, 1.02, 1.0);
+      head.add(hairCap);
+
+      let hairSwayGroup = null;
+      if (isDress) {
+        hairSwayGroup = new THREE.Group();
+        hairSwayGroup.position.set(0, 0.14, -0.08);
+        head.add(hairSwayGroup);
+        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.185, 0.42, 16), hairMat);
+        backHair.position.set(0, -0.14, -0.015);
+        backHair.scale.set(1.0, 1.0, 0.65);
+        hairSwayGroup.add(backHair);
+        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), accentMat);
+        pin.position.set(0.11, 0.21, -0.06);
+        head.add(pin);
+      } else {
+        const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), hairMat);
+        topHair.position.set(0, 0.25, 0.045);
+        topHair.scale.set(1.05, 0.55, 0.92);
+        head.add(topHair);
       }
 
-      // Arms with shoulder -> elbow -> wrist -> hand
-      function makeArm(side) {
+      // Full Multi-Joint Arms: Clavicle -> Shoulder -> Elbow -> Wrist -> Palm + Tapered Fingers
+      function createArm(side) {
         const clavicle = new THREE.Group();
-        clavicle.position.set(side * (isSabuu ? 0.17 : 0.22), 0.33, 0);
+        clavicle.position.set(side * (isDress ? 0.095 : 0.115), 0.275, 0);
         chest.add(clavicle);
 
         const shoulder = new THREE.Group();
+        shoulder.position.set(side * (isDress ? 0.095 : 0.11), 0, 0);
         clavicle.add(shoulder);
 
-        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.26, 6, 10), primaryMat);
-        upper.position.y = -0.15;
-        upper.castShadow = true;
-        shoulder.add(upper);
+        shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), outfitMat));
+
+        const upperArm = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.046, 0.039, 0.27, 12),
+          isDress ? skinMat : outfitMat
+        );
+        upperArm.position.y = -0.135;
+        upperArm.castShadow = true;
+        shoulder.add(upperArm);
 
         const elbow = new THREE.Group();
-        elbow.position.y = -0.31;
+        elbow.position.set(0, -0.27, 0);
         shoulder.add(elbow);
 
-        const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.24, 6, 10), isSabuu ? skinMat : primaryMat);
-        fore.position.y = -0.14;
-        fore.castShadow = true;
-        elbow.add(fore);
+        const forearm = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.038, 0.031, 0.25, 12),
+          isDress ? skinMat : outfitMat
+        );
+        forearm.position.y = -0.125;
+        elbow.add(forearm);
 
         const wrist = new THREE.Group();
-        wrist.position.y = -0.28;
+        wrist.position.set(0, -0.25, 0);
         elbow.add(wrist);
 
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat);
-        hand.scale.set(1.0, 0.72, 1.25);
-        hand.position.y = -0.03;
-        wrist.add(hand);
+        // Palm + delicate finger silhouettes resting warmly against back/shoulders
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.068, 0.018), skinMat);
+        palm.position.set(0, -0.034, 0);
+        wrist.add(palm);
 
-        return { clavicle, shoulder, elbow, wrist, hand };
+        const fingers = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.052, 0.014), skinMat);
+        fingers.position.set(0, -0.088, 0.005);
+        wrist.add(fingers);
+
+        return { clavicle, shoulder, elbow, wrist, palm, fingers };
       }
 
-      const leftArm = makeArm(-1);
-      const rightArm = makeArm(1);
+      const leftArm = createArm(-1);
+      const rightArm = createArm(1);
 
-      return { root, hips, spine, chest, skirtPivot, head, hairPivot, leftArm, rightArm };
+      function createLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.085, 0, 0);
+        pelvis.add(hip);
+        const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.054, 0.44, 12), outfitMat);
+        upperLeg.position.y = -0.22;
+        if (!isDress) hip.add(upperLeg);
+        const knee = new THREE.Group();
+        knee.position.set(0, -0.44, 0);
+        hip.add(knee);
+        const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.038, 0.44, 12), outfitMat);
+        lowerLeg.position.y = -0.22;
+        if (!isDress) knee.add(lowerLeg);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.05, 0.16), accentMat);
+        shoe.position.set(0, -0.45, 0.035);
+        if (!isDress) knee.add(shoe);
+        return { hip, knee };
+      }
+
+      return {
+        root, pelvis, spine, chest, neck, head,
+        leftEye, rightEye,
+        leftArm, rightArm,
+        leftLeg: createLeg(-1), rightLeg: createLeg(1),
+        skirtGroup, hairSwayGroup
+      };
     }
 
-    const charA = buildCharacter({ isSabuu: false });
-    const charB = buildCharacter({ isSabuu: true });
-    scene.add(charA.root, charB.root);
+    // Character A: Sleek Deep Z-Black tailored suit with satin-black accents (#1d1e24)
+    const charA = buildCharacter({
+      heightScale: 1.03,
+      skinColor: 0xe3b695,
+      hairColor: 0x121010,
+      outfitPrimary: 0x0a0a0c,
+      outfitAccent: 0x1d1e24,
+      outfitRoughness: 0.35,
+      outfitMetalness: 0.4,
+      emissiveColor: 0x0e1018,
+      emissiveIntensity: 0.24,
+      isDress: false
+    });
 
-    // Fireworks
-    const bursts = [];
+    // Character B (Sabuu): Radiant warm golden-marigold / sunlit butter yellow gown
+    const charB = buildCharacter({
+      heightScale: 0.96,
+      skinColor: 0xecc4a5,
+      hairColor: 0x1b1210,
+      outfitPrimary: 0xf4c430,
+      outfitAccent: 0xfff3c4,
+      outfitRoughness: 0.44,
+      outfitMetalness: 0.18,
+      emissiveColor: 0x8f6b0c,
+      emissiveIntensity: 0.22,
+      isDress: true
+    });
+
+    scene.add(charA.root);
+    scene.add(charB.root);
+
+    // -------------------------------------------------------------------------
+    // Particles: Fireflies, Spiral Hug Gold Dust, Drifting Petals & Hearts
+    // -------------------------------------------------------------------------
+    const fireflyCount = isMobile ? 60 : 120;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(fireflyCount * 3);
+    const ffData = [];
+    for (let i = 0; i < fireflyCount; i++) {
+      const x = (Math.random() - 0.5) * 18, y = 0.4 + Math.random() * 4.5, z = (Math.random() - 0.5) * 18;
+      ffPos[i * 3] = x; ffPos[i * 3 + 1] = y; ffPos[i * 3 + 2] = z;
+      ffData.push({ bx: x, by: y, bz: z, phase: Math.random() * Math.PI * 2, speed: 0.3 + Math.random() * 0.5 });
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({
+      size: 0.28, map: goldGlowTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(fireflies);
+
+    const hugParticleCount = isMobile ? 50 : 95;
+    const hpGeo = new THREE.BufferGeometry();
+    const hpPos = new Float32Array(hugParticleCount * 3);
+    const hpData = [];
+    for (let i = 0; i < hugParticleCount; i++) {
+      hpData.push({ angle: Math.random() * Math.PI * 2, radius: 0.62 + Math.random() * 0.95, height: Math.random() * 2.8, speed: 0.35 + Math.random() * 0.4 });
+    }
+    hpGeo.setAttribute('position', new THREE.BufferAttribute(hpPos, 3));
+    const hugParticles = new THREE.Points(hpGeo, new THREE.PointsMaterial({
+      size: 0.27, map: goldGlowTex, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(hugParticles);
+
+    const petals = [];
+    const petalGeo = new THREE.PlaneGeometry(0.11, 0.08);
+    for (let i = 0; i < (isMobile ? 28 : 54); i++) {
+      const mesh = new THREE.Mesh(petalGeo, new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xf2b6c1 : 0xfff0df, side: THREE.DoubleSide, transparent: true, opacity: 0.72
+      }));
+      mesh.position.set((Math.random() - 0.5) * 14, Math.random() * 6, (Math.random() - 0.5) * 12 + 1);
+      mesh.userData = { vx: -0.18 - Math.random() * 0.16, vy: -0.22 - Math.random() * 0.18, rotX: Math.random() * 2, rotY: Math.random() * 2, phase: Math.random() * Math.PI * 2 };
+      scene.add(mesh);
+      petals.push(mesh);
+    }
+
+    const hearts = [];
+    for (let i = 0; i < 16; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: i % 2 === 0 ? heartTex : roseGlowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      const s = 0.2 + Math.random() * 0.22;
+      sp.scale.set(s, s, 1);
+      sp.userData = { offsetX: (Math.random() - 0.5) * 1.9, speed: 0.45 + Math.random() * 0.35, phase: Math.random() * Math.PI * 2 };
+      scene.add(sp);
+      hearts.push(sp);
+    }
+
+    // -------------------------------------------------------------------------
+    // Elegant Visual-Only Champagne Fireworks (Scene F — zero audio pops)
+    // -------------------------------------------------------------------------
+    const fireworks = [];
+    let lastFireworkSpawn = 0;
+    const fwColors = [0xf4d08b, 0xfff4dc, 0xf2b6c1, 0xffd6a5];
+
     function spawnFirework() {
-      const count = isMobile ? 48 : 85;
-      const origin = new THREE.Vector3(
-        (Math.random() - 0.5) * 18,
-        5.5 + Math.random() * 5.2,
-        -12 - Math.random() * 10
-      );
-      const color = Math.random() > 0.35 ? 0xf7dc94 : 0xffe9c8;
+      const count = isMobile ? 55 : 95;
+      const geo = new THREE.BufferGeometry();
       const pos = new Float32Array(count * 3);
       const vel = [];
+      const cx = (Math.random() - 0.5) * 26;
+      const cy = 9.5 + Math.random() * 7.5;
+      const cz = -28 - Math.random() * 14;
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
       for (let i = 0; i < count; i++) {
-        pos[i * 3] = origin.x; pos[i * 3 + 1] = origin.y; pos[i * 3 + 2] = origin.z;
-        const u = Math.random() * Math.PI * 2;
-        const v = Math.acos(2 * Math.random() - 1);
-        const spd = 1.6 + Math.random() * 2.8;
+        pos[i * 3] = cx; pos[i * 3 + 1] = cy; pos[i * 3 + 2] = cz;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const speed = 2.2 + Math.random() * 2.8;
         vel.push(new THREE.Vector3(
-          Math.sin(v) * Math.cos(u) * spd,
-          Math.cos(v) * spd,
-          Math.sin(v) * Math.sin(u) * spd
+          Math.sin(phi) * Math.cos(theta) * speed,
+          Math.cos(phi) * speed,
+          Math.sin(phi) * Math.sin(theta) * speed
         ));
       }
-      const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const mat = new THREE.PointsMaterial({
-        color, size: 0.22, transparent: true, opacity: 1,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      });
-      const pts = new THREE.Points(geo, mat);
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        size: isMobile ? 0.65 : 0.52, map: goldGlowTex, color, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      }));
       scene.add(pts);
-      bursts.push({ pts, vel, age: 0, maxAge: 2.6 });
+      fireworks.push({ pts, vel, age: 0, maxAge: 3.1 + Math.random() * 1.1 });
     }
 
-    // Audio controls (ONLY Until i found you.mp3)
-    let targetVolume = 0.72;
-    let isMuted = false;
-
-    async function startMusic() {
-      try {
-        audioEl.volume = 0.02;
-        await audioEl.play();
-      } catch (_) {}
+    function updateFireworks(dt, active) {
+      if (active) {
+        lastFireworkSpawn += dt;
+        if (lastFireworkSpawn > (isMobile ? 2.1 : 1.55)) {
+          lastFireworkSpawn = 0;
+          spawnFirework();
+        }
+      }
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.age += dt;
+        const pos = fw.pts.geometry.attributes.position.array;
+        for (let j = 0; j < fw.vel.length; j++) {
+          fw.vel[j].y -= 1.6 * dt;
+          fw.vel[j].multiplyScalar(0.985);
+          pos[j * 3] += fw.vel[j].x * dt;
+          pos[j * 3 + 1] += fw.vel[j].y * dt;
+          pos[j * 3 + 2] += fw.vel[j].z * dt;
+        }
+        fw.pts.geometry.attributes.position.needsUpdate = true;
+        fw.pts.material.opacity = clamp(1 - fw.age / fw.maxAge, 0, 1);
+        if (fw.age >= fw.maxAge) {
+          scene.remove(fw.pts);
+          fw.pts.geometry.dispose();
+          fw.pts.material.dispose();
+          fireworks.splice(i, 1);
+        }
+      }
     }
 
-    muteBtn.addEventListener('click', () => {
-      isMuted = !isMuted;
-      audioEl.muted = isMuted;
-      muteBtn.textContent = isMuted ? '✕' : '♪';
-    });
+    // -------------------------------------------------------------------------
+    // UI Wiring
+    // -------------------------------------------------------------------------
+    const introOverlay = document.getElementById('intro-overlay');
+    const startBtn = document.getElementById('start-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const audioToggle = document.getElementById('audio-toggle');
+    const uploadMp3Btn = document.getElementById('upload-mp3-btn');
+    const mp3FileInput = document.getElementById('mp3-file-input');
+    const iconOn = document.getElementById('icon-sound-on');
+    const iconOff = document.getElementById('icon-sound-off');
+    const timelineUI = document.getElementById('timeline-ui');
+    const progressFill = document.getElementById('progress-fill');
+    const sceneDots = Array.from(document.querySelectorAll('.scene-dot'));
+    const cinemaVeil = document.getElementById('cinema-veil');
 
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      audioEl.src = URL.createObjectURL(file);
-      audioEl.muted = isMuted;
-      audioEl.play().catch(() => {});
-    });
+    const textA = document.getElementById('text-scene-a');
+    const textE = document.getElementById('text-scene-e');
+    const textF = document.getElementById('text-scene-f');
+    const nyLines = [
+      document.getElementById('ny-1'),
+      document.getElementById('ny-2'),
+      document.getElementById('ny-3'),
+      document.getElementById('ny-4'),
+      document.getElementById('ny-5'),
+      replayBtn
+    ];
 
-    // Timeline (total ~68s continuous finale)
     let started = false;
-    let startTime = 0;
-    let lastBurst = 0;
-    let replayShown = false;
+    let t = 0;
+    const clock = new THREE.Clock();
 
-    function resetSequence() {
-      startTime = performance.now() * 0.001;
-      lastBurst = 0;
-      replayShown = false;
-      replayBtn.classList.remove('visible');
-      capReveal.classList.remove('visible');
-      capNepali.classList.remove('visible');
-      capFinale.classList.remove('visible');
-      textBackdrop.classList.remove('active');
-    }
-
-    startBtn.addEventListener('click', async () => {
+    startBtn.addEventListener('click', () => {
+      if (started) return;
       started = true;
-      startGate.classList.add('hidden');
-      resetSequence();
-      await startMusic();
+      t = 0;
+      audio.start();
+      introOverlay.classList.add('hidden');
+      audioToggle.classList.add('active');
+      uploadMp3Btn.classList.add('active');
+      timelineUI.classList.add('active');
+    });
+
+    uploadMp3Btn.addEventListener('click', () => mp3FileInput.click());
+    mp3FileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) audio.loadLocalFile(file);
     });
 
     replayBtn.addEventListener('click', () => {
-      resetSequence();
-      if (audioEl.paused && !isMuted) audioEl.play().catch(() => {});
+      t = 0;
+      lastFireworkSpawn = 0;
+      textE.classList.remove('visible');
+      textF.classList.remove('visible');
+      nyLines.forEach(el => el.classList.remove('visible'));
     });
 
-    function smoothstep(edge0, edge1, x) {
-      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-      return t * t * (3 - 2 * t);
+    audioToggle.addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      iconOn.style.display = muted ? 'none' : 'block';
+      iconOff.style.display = muted ? 'block' : 'none';
+    });
+
+    sceneDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        t = parseFloat(dot.getAttribute('data-time')) || 0;
+        if (t >= T_SCENE_F) lastFireworkSpawn = 2.0;
+      });
+    });
+
+    let dotHideTimer = null;
+    window.addEventListener('touchstart', () => {
+      if (!started) return;
+      const dotsEl = document.getElementById('scene-dots');
+      dotsEl.classList.add('touch-show');
+      clearTimeout(dotHideTimer);
+      dotHideTimer = setTimeout(() => dotsEl.classList.remove('touch-show'), 3200);
+    }, { passive: true });
+
+    // -------------------------------------------------------------------------
+    // FULL, COMPLETE, NON-CLIPPING HUG & CONTINUOUS 6-SCENE CHOREOGRAPHY
+    // -------------------------------------------------------------------------
+    const camPos = new THREE.Vector3();
+    const camTarget = new THREE.Vector3();
+
+    function updateStory(timeSec, dt) {
+      const breathA = Math.sin(timeSec * 1.4) * 0.5 + 0.5;
+      const breathB = Math.sin(timeSec * 1.55 + 0.85) * 0.5 + 0.5;
+      charA.chest.scale.set(1 + breathA * 0.022, 1 + breathA * 0.015, 1 + breathA * 0.03);
+      charB.chest.scale.set(1 + breathB * 0.02, 1 + breathB * 0.013, 1 + breathB * 0.025);
+
+      const revealP = smoothstep(0, 6, timeSec);
+      const turnP   = easeInOutSine(smoothstep(5.8, 8.2, timeSec));
+      const walkP   = easeInOutCubic(smoothstep(6.8, 11.6, timeSec));
+
+      // Scene C (12 -> 26s): Full 14s realistic non-clipping hug on center stage
+      const hugInP    = easeInOutCubic(smoothstep(12.0, 14.8, timeSec));
+      const squeezeP  = Math.sin(smoothstep(15.2, 22.8, timeSec) * Math.PI);
+      const hugOutP   = easeInOutCubic(smoothstep(24.5, 26.8, timeSec));
+      const hugWeight = hugInP * (1 - hugOutP);
+
+      // Scene D (26 -> 38s): Romantic Slow Dance Together on the circular stage
+      const danceInP  = easeInOutCubic(smoothstep(25.8, 27.6, timeSec));
+      const danceOutP = easeInOutCubic(smoothstep(36.8, 38.6, timeSec));
+      const danceW    = danceInP * (1 - danceOutP);
+      const danceSpin = (timeSec - 26) * 0.42 * danceW;
+      const dipP      = Math.sin(smoothstep(32.5, 36.2, timeSec) * Math.PI) * danceW;
+
+      // Scene E (38 -> 44s): Gentle Kiss
+      const kissInP   = easeInOutCubic(smoothstep(38.0, 39.8, timeSec));
+      const kissPeakP = Math.sin(smoothstep(39.4, 42.4, timeSec) * Math.PI);
+      const kissBackP = easeInOutCubic(smoothstep(42.2, 44.5, timeSec));
+      const finalHugW = clamp(hugWeight + kissBackP, 0, 1);
+
+      const stageY = 0.14;
+      const sep = lerp(1.65, 0.28, walkP) + danceW * 0.22 + kissInP * (1 - kissBackP) * 0.06;
+      const offsetZ = lerp(0, 0.055, finalHugW);
+      const rock = Math.sin(timeSec * 0.9) * 0.05 * finalHugW;
+      const danceSway = Math.sin(timeSec * 1.45) * 0.08 * danceW;
+
+      const cx = Math.sin(danceSpin) * 0.35 * danceW;
+      const cz = Math.cos(danceSpin) * 0.35 * danceW;
+
+      charA.root.position.set(cx - Math.cos(danceSpin) * sep, stageY, cz + Math.sin(danceSpin) * sep - offsetZ);
+      charB.root.position.set(cx + Math.cos(danceSpin) * sep, stageY, cz - Math.sin(danceSpin) * sep + offsetZ);
+
+      charA.root.rotation.y = lerp(0.2, Math.PI / 2, turnP) + danceSpin + finalHugW * 0.06;
+      charB.root.rotation.y = lerp(-0.2, -Math.PI / 2, turnP) + danceSpin - finalHugW * 0.06;
+
+      charA.spine.rotation.set(finalHugW * 0.1 + dipP * 0.12 + squeezeP * 0.03, 0, rock * 0.7 + danceSway * 0.5);
+      charB.spine.rotation.set(finalHugW * 0.09 - dipP * 0.22 + squeezeP * 0.03, 0, rock * 0.7 - danceSway * 0.5);
+
+      if (charB.skirtGroup) charB.skirtGroup.rotation.z = -rock * 0.85 - danceSway * 1.4;
+      if (charB.hairSwayGroup) charB.hairSwayGroup.rotation.z = -rock * 1.1 - danceSway * 1.2;
+
+      // Full arm wrap for hug, classic slow-dance hold for dance
+      const hugArm = clamp(finalHugW, 0, 1);
+      charA.leftArm.shoulder.rotation.set(lerp(-0.1, -1.25, hugArm) - danceW * 0.85, lerp(0, 0.68, hugArm), lerp(-0.08, 0.26, hugArm));
+      charA.leftArm.elbow.rotation.set(lerp(0, -1.18, hugArm) - danceW * 0.75, 0, 0.4 * hugArm);
+      charA.rightArm.shoulder.rotation.set(lerp(0.1, -1.06, hugArm) - danceW * 0.65, lerp(0, -0.74, hugArm), lerp(0.08, -0.26, hugArm));
+      charA.rightArm.elbow.rotation.set(lerp(0, -1.24, hugArm) - danceW * 0.6, 0, -0.4 * hugArm);
+
+      charB.leftArm.shoulder.rotation.set(lerp(-0.1, -1.4, hugArm) - danceW * 0.9, lerp(0, 0.65, hugArm), lerp(-0.08, 0.28, hugArm));
+      charB.leftArm.elbow.rotation.set(lerp(0, -1.18, hugArm) - danceW * 0.6, 0, 0.4 * hugArm);
+      charB.rightArm.shoulder.rotation.set(lerp(0.1, -1.35, hugArm) - danceW * 0.7, lerp(0, -0.68, hugArm), lerp(0.08, -0.28, hugArm));
+      charB.rightArm.elbow.rotation.set(lerp(0, -1.2, hugArm) - danceW * 0.65, 0, -0.4 * hugArm);
+
+      // Gentle Head Nuzzle & Soft Closing Eyes
+      const eyeOpen = lerp(0.82, 0.14, clamp(finalHugW * 0.85 + kissPeakP, 0, 1));
+      charA.leftEye.scale.y = eyeOpen; charA.rightEye.scale.y = eyeOpen;
+      charB.leftEye.scale.y = eyeOpen; charB.rightEye.scale.y = eyeOpen;
+
+      // Golden spiral particles glow during hug AND slow dance
+      hugParticles.material.opacity = lerp(0, 0.92, clamp(finalHugW + danceW * 0.8, 0, 1));
+      kissBloomLight.intensity = kissPeakP * 3.8;
+      kissBloomSprite.material.opacity = kissPeakP * 0.68;
+
+      // Camera Choreography
+      if (timeSec < T_SCENE_B) {
+        const p = easeInOutSine(revealP);
+        camPos.set(lerp(0.8, 0.2, p), lerp(2.7, 2.05, p), lerp(12.8, 8.2, p));
+        camTarget.set(0, 1.45, 0);
+      } else if (timeSec < T_SCENE_C) {
+        const p = easeInOutSine(smoothstep(T_SCENE_B, T_SCENE_C, timeSec));
+        camPos.set(lerp(0.2, 0.6, p), lerp(2.05, 1.72, p), lerp(8.2, 4.6, p));
+        camTarget.set(0, 1.42, 0);
+      } else if (timeSec < T_SCENE_D) {
+        const p = smoothstep(T_SCENE_C, T_SCENE_D, timeSec);
+        const angle = lerp(-0.7, 0.85, easeInOutSine(p));
+        camPos.set(Math.sin(angle) * 3.4, 1.62, Math.cos(angle) * 3.4);
+        camTarget.set(0, 1.45, 0);
+      } else if (timeSec < T_SCENE_E) {
+        const p = (timeSec - T_SCENE_D) / (T_SCENE_E - T_SCENE_D);
+        const angle = p * Math.PI * 1.35;
+        camPos.set(Math.sin(angle) * 4.5, 1.95 + Math.sin(p * Math.PI) * 0.35, Math.cos(angle) * 4.5);
+        camTarget.set(cx, 1.42, cz);
+      } else if (timeSec < T_SCENE_F) {
+        camPos.set(0.45, 1.65, 2.45);
+        camTarget.set(0, 1.56, 0);
+      } else if (timeSec < T_SCENE_G) {
+        const p = easeInOutCubic(smoothstep(T_SCENE_F, T_SCENE_G, timeSec));
+        camPos.set(lerp(0.6, 0.0, p), lerp(1.75, 2.45, p), lerp(4.2, 8.6, p));
+        camTarget.set(0, lerp(1.45, 1.95, p), 0);
+      } else {
+        const p = easeInOutSine(smoothstep(T_SCENE_G, T_SCENE_G + 7, timeSec));
+        camPos.set(Math.sin(timeSec * 0.09) * 0.85, lerp(2.45, 3.25, p), lerp(8.6, 12.8, p));
+        camTarget.set(0, lerp(1.95, 2.75, p), -3.5 * p);
+      }
+
+      camera.position.lerp(camPos, 1 - Math.exp(-dt * 2.8));
+      camera.lookAt(camTarget);
+
+      // Typography & Contrast Veil (ALL text preserved)
+      textA.classList.toggle('visible', timeSec >= 0.8 && timeSec <= 7.8);
+      const showF = timeSec >= 44.2 && timeSec <= 51.8;
+      textE.classList.toggle('visible', showF);
+      cinemaVeil.style.opacity = (showF || timeSec >= 52.0) ? '1' : '0';
+
+      const showG = timeSec >= 52.2;
+      textF.classList.toggle('visible', showG);
+      nyLines[0].classList.toggle('visible', timeSec >= 52.6);
+      nyLines[1].classList.toggle('visible', timeSec >= 54.0);
+      nyLines[2].classList.toggle('visible', timeSec >= 55.6);
+      nyLines[3].classList.toggle('visible', timeSec >= 57.2);
+      nyLines[4].classList.toggle('visible', timeSec >= 58.6);
+      nyLines[5].classList.toggle('visible', timeSec >= 60.0);
+
+      updateFireworks(dt, timeSec >= 52.0);
+      progressFill.style.width = `${clamp((timeSec / T_TOTAL) * 100, 0, 100)}%`;
+    }
+
+      // Walk stride
+      const stride = Math.sin(timeSec * 5.2) * 0.32 * walkingNow;
+      charA.leftLeg.hip.rotation.x = stride;
+      charA.rightLeg.hip.rotation.x = -stride;
+      charA.leftLeg.knee.rotation.x = Math.max(0, -stride * 0.5);
+      charA.rightLeg.knee.rotation.x = Math.max(0, stride * 0.5);
+
+      const armWalk = -stride * 0.65;
+      const kissHold = kissInP * (1 - kissBackP);
+
+      // Character A (Z-Black): Full wrap around her upper back & shoulder blades with back-rub micro-motion
+      charA.leftArm.clavicle.rotation.z = lerp(0, 0.12, finalHugW) + breathA * 0.02;
+      charA.leftArm.shoulder.rotation.set(
+        lerp(armWalk, -1.26, finalHugW) - reachP * 0.45 - kissHold * 0.45 + squeezeP * 0.065,
+        lerp(0, 0.68, finalHugW) - reachP * 0.28,
+        lerp(-0.08, 0.26, finalHugW) + reachP * 0.22
+      );
+      charA.leftArm.elbow.rotation.set(
+        lerp(0, -1.18, finalHugW) + backRub * 0.55 - kissHold * 0.35,
+        0,
+        lerp(0, 0.45, finalHugW)
+      );
+      charA.leftArm.wrist.rotation.set(0.18 * finalHugW, 0, -0.22 * finalHugW);
+
+      charA.rightArm.clavicle.rotation.z = lerp(0, -0.1, finalHugW) - breathA * 0.02;
+      charA.rightArm.shoulder.rotation.set(
+        lerp(-armWalk, -1.06, finalHugW) - reachP * 0.45 - kissHold * 0.4 + squeezeP * 0.075,
+        lerp(0, -0.74, finalHugW) + reachP * 0.28,
+        lerp(0.08, -0.26, finalHugW) - reachP * 0.22
+      );
+      charA.rightArm.elbow.rotation.set(
+        lerp(0, -1.24, finalHugW) - backRub * 0.7 - kissHold * 0.35,
+        0,
+        lerp(0, -0.46, finalHugW)
+      );
+      charA.rightArm.wrist.rotation.set(0.16 * finalHugW, 0, 0.2 * finalHugW);
+
+      // Character B (Yellow Gown): Arms wrap completely up around his neck/shoulders
+      charB.leftArm.clavicle.rotation.z = lerp(0, 0.12, finalHugW) + breathB * 0.025;
+      charB.leftArm.shoulder.rotation.set(
+        lerp(armWalk, -1.42, finalHugW) - reachP * 0.38 - kissHold * 0.38 + squeezeP * 0.055,
+        lerp(0, 0.66, finalHugW) - reachP * 0.25,
+        lerp(-0.08, 0.28, finalHugW) + reachP * 0.2
+      );
+      charB.leftArm.elbow.rotation.set(
+        lerp(0, -1.18, finalHugW) + backRub * 0.4 - kissHold * 0.35,
+        0,
+        lerp(0, 0.42, finalHugW)
+      );
+      charB.leftArm.wrist.rotation.set(0.2 * finalHugW, 0, -0.2 * finalHugW);
+
+      charB.rightArm.clavicle.rotation.z = lerp(0, -0.1, finalHugW) - breathB * 0.025;
+      charB.rightArm.shoulder.rotation.set(
+        lerp(-armWalk, -1.36, finalHugW) - reachP * 0.38 - kissHold * 0.4 + squeezeP * 0.055,
+        lerp(0, -0.68, finalHugW) + reachP * 0.25,
+        lerp(0.08, -0.28, finalHugW) - reachP * 0.2
+      );
+      charB.rightArm.elbow.rotation.set(
+        lerp(0, -1.2, finalHugW) - backRub * 0.35 - kissHold * 0.35,
+        0,
+        lerp(0, -0.44, finalHugW)
+      );
+      charB.rightArm.wrist.rotation.set(0.18 * finalHugW, 0, 0.22 * finalHugW);
+
+      // Gentle Head Nuzzle: Her cheek rests on his collarbone, his chin/cheek near her hair
+      charA.neck.rotation.set(finalHugW * 0.1 + kissLean * -0.04, 0, finalHugW * 0.06);
+      charA.head.rotation.set(
+        kissLean * -0.06 + finalHugW * 0.14,
+        finalHugW * -0.32,
+        finalHugW * 0.16 + kissLean * 0.11
+      );
+
+      charB.neck.rotation.set(finalHugW * 0.08 + kissLean * -0.06, 0, finalHugW * -0.08);
+      charB.head.rotation.set(
+        kissLean * -0.1 + finalHugW * 0.04,
+        finalHugW * 0.36,
+        finalHugW * -0.2 + kissLean * -0.11
+      );
+
+      // Softly closing eyes during hug & kiss
+      const eyeOpen = lerp(0.82, 0.12, clamp(finalHugW * 0.9 + kissLean, 0, 1));
+      charA.leftEye.scale.y = eyeOpen; charA.rightEye.scale.y = eyeOpen;
+      charB.leftEye.scale.y = eyeOpen; charB.rightEye.scale.y = eyeOpen;
+
+      // Scene A golden reveal orb
+      const orbP = smoothstep(0, 4.2, timeSec);
+      revealOrb.material.opacity = timeSec < 4.5 ? Math.sin(orbP * Math.PI) * 0.92 : 0;
+      revealOrb.scale.set(lerp(0.6, 12.0, orbP), lerp(0.6, 12.0, orbP), 1);
+
+      // Golden spiral particles around the hug
+      hugParticles.material.opacity = lerp(0, 0.9, finalHugW);
+      const hpArr = hugParticles.geometry.attributes.position.array;
+      for (let i = 0; i < hugParticleCount; i++) {
+        const d = hpData[i];
+        const a = d.angle + timeSec * d.speed * 0.85;
+        hpArr[i * 3] = Math.cos(a) * d.radius;
+        hpArr[i * 3 + 1] = 0.2 + ((d.height + timeSec * 0.28) % 2.9);
+        hpArr[i * 3 + 2] = Math.sin(a) * d.radius;
+      }
+      hugParticles.geometry.attributes.position.needsUpdate = true;
+
+      // Kiss golden bloom & floating hearts
+      kissBloomLight.intensity = kissPeakP * 3.8;
+      kissBloomSprite.material.opacity = kissPeakP * 0.68;
+      moonHalo.material.opacity = 0.72 + kissPeakP * 0.16;
+
+      hearts.forEach((sp, idx) => {
+        const ht = smoothstep(43.0, 50.0, timeSec);
+        const fade = ht * (1 - smoothstep(49.5, 52.0, timeSec));
+        sp.material.opacity = fade * 0.78;
+        sp.position.set(
+          sp.userData.offsetX + Math.sin(timeSec + sp.userData.phase) * 0.18,
+          1.2 + ((timeSec * sp.userData.speed + idx * 0.22) % 2.6),
+          -0.6 - (idx % 4) * 0.25
+        );
+      });
+
+      // Gentle emotional swell strictly on "Until i found you.mp3"
+      audio.setEmotionalSwell(clamp(smoothstep(12, 25, timeSec) * 0.7 + kissPeakP * 0.3, 0, 1));
+
+      // Garden lanterns glow warmer during hug
+      lanterns.forEach(l => {
+        const twinkle = 0.94 + Math.sin(timeSec * 2.2 + l.phase) * 0.06;
+        l.halo.material.opacity = (l.baseOpacity + hugWeight * 0.18) * twinkle;
+        if (l.pt) l.pt.intensity = (1.0 + hugWeight * 0.45) * twinkle;
+      });
+
+      // Smooth Orbiting Cinematic Camera Choreography
+      if (timeSec < T_SCENE_B) {
+        const p = easeInOutSine(revealP);
+        camPos.set(lerp(0.6, 0.2, p), lerp(2.6, 2.05, p), lerp(13.8, 8.6, p));
+        camTarget.set(0, 1.35, 0);
+      } else if (timeSec < T_SCENE_C) {
+        const p = easeInOutSine(smoothstep(T_SCENE_B, T_SCENE_C, timeSec));
+        camPos.set(lerp(0.2, 0.65, p), lerp(2.05, 1.68, p), lerp(8.6, 4.9, p));
+        camTarget.set(0, 1.32, 0);
+      } else if (timeSec < T_SCENE_D) {
+        // Orbit around BOTH sides of the full wrap so his hands on her back & her arms around his neck read clearly
+        const p = smoothstep(T_SCENE_C, T_SCENE_D, timeSec);
+        const angle = lerp(-0.68, 0.85, easeInOutSine(p));
+        const dist = lerp(4.1, 3.25, Math.sin(p * Math.PI));
+        camPos.set(Math.sin(angle) * dist, 1.54 + Math.sin(p * Math.PI) * 0.1, Math.cos(angle) * dist);
+        camTarget.set(0, 1.34, 0);
+      } else if (timeSec < T_SCENE_E) {
+        const p = easeInOutSine(smoothstep(T_SCENE_D, T_SCENE_E, timeSec));
+        const close = Math.sin(p * Math.PI);
+        camPos.set(lerp(1.2, 0.42, close), lerp(1.56, 1.62, close), lerp(3.4, 2.45, close));
+        camTarget.set(0, lerp(1.36, 1.48, close), 0);
+      } else if (timeSec < T_SCENE_F) {
+        const p = easeInOutCubic(smoothstep(T_SCENE_E, T_SCENE_F, timeSec));
+        camPos.set(lerp(0.8, 0.0, p), lerp(1.68, 2.35, p), lerp(4.2, 8.6, p));
+        camTarget.set(0, lerp(1.38, 1.85, p), 0);
+      } else {
+        const p = easeInOutSine(smoothstep(T_SCENE_F, T_SCENE_F + 9, timeSec));
+        camPos.set(Math.sin(timeSec * 0.09) * 0.85, lerp(2.35, 3.1, p), lerp(8.6, 12.6, p));
+        camTarget.set(0, lerp(1.85, 2.65, p), -3.5 * p);
+      }
+
+      camera.position.lerp(camPos, 1 - Math.exp(-dt * 2.8));
+      camera.lookAt(camTarget);
+
+      // Typography & Contrast Veil
+      textA.classList.toggle('visible', timeSec >= 2.2 && timeSec <= 9.8);
+      const showE = timeSec >= 52.0 && timeSec <= 64.2;
+      textE.classList.toggle('visible', showE);
+      cinemaVeil.style.opacity = (showE || timeSec >= 65.5) ? '1' : '0';
+
+      const showF = timeSec >= 65.5;
+      textF.classList.toggle('visible', showF);
+      nyLines[0].classList.toggle('visible', timeSec >= 66.2);
+      nyLines[1].classList.toggle('visible', timeSec >= 68.2);
+      nyLines[2].classList.toggle('visible', timeSec >= 70.5);
+      nyLines[3].classList.toggle('visible', timeSec >= 72.8);
+      nyLines[4].classList.toggle('visible', timeSec >= 75.0);
+      nyLines[5].classList.toggle('visible', timeSec >= 77.8);
+
+      updateFireworks(dt, timeSec >= 65.2);
+
+      progressFill.style.width = `${clamp((timeSec / T_TOTAL) * 100, 0, 100)}%`;
+      const sceneTimes = [T_SCENE_A, T_SCENE_B, T_SCENE_C, T_SCENE_D, T_SCENE_E, T_SCENE_F];
+      let activeIdx = 0;
+      for (let i = 0; i < sceneTimes.length; i++) if (timeSec >= sceneTimes[i]) activeIdx = i;
+      sceneDots.forEach((d, idx) => d.classList.toggle('current', idx === activeIdx));
     }
 
     function animate() {
       requestAnimationFrame(animate);
-      const now = performance.now() * 0.001;
-      const t = started ? now - startTime : 0;
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
 
-      // Ambient particles
-      const firePos = fireflies.geometry.attributes.position.array;
-      for (let i = 0; i < firePos.length; i += 3) {
-        firePos[i + 1] += Math.sin(now * 1.4 + i) * 0.004;
+      cloudGroup.children.forEach(c => {
+        c.position.x = c.userData.baseX + Math.sin(elapsed * 0.05 + c.userData.speed) * 4;
+      });
+
+      const ffArr = fireflies.geometry.attributes.position.array;
+      for (let i = 0; i < fireflyCount; i++) {
+        const d = ffData[i];
+        ffArr[i * 3] = d.bx + Math.sin(elapsed * d.speed + d.phase) * 0.55;
+        ffArr[i * 3 + 1] = d.by + Math.cos(elapsed * d.speed * 0.8 + d.phase) * 0.35;
       }
       fireflies.geometry.attributes.position.needsUpdate = true;
 
-      const petalPos = petals.geometry.attributes.position.array;
-      for (let i = 0; i < petalPos.length; i += 3) {
-        petalPos[i] += 0.008;
-        petalPos[i + 1] -= 0.011;
-        petalPos[i + 2] += Math.cos(now + i) * 0.004;
-        if (petalPos[i + 1] < 0.1) petalPos[i + 1] = 7.5;
-      }
-      petals.geometry.attributes.position.needsUpdate = true;
+      petals.forEach(p => {
+        p.position.x += p.userData.vx * dt + Math.sin(elapsed + p.userData.phase) * 0.004;
+        p.position.y += p.userData.vy * dt;
+        p.rotation.x += p.userData.rotX * dt;
+        p.rotation.y += p.userData.rotY * dt;
+        if (p.position.y < -0.2 || p.position.x < -8) {
+          p.position.y = 5.5 + Math.random() * 2;
+          p.position.x = 6 + Math.random() * 4;
+        }
+      });
 
-      // Scene choreography
-      const approachP = smoothstep(7, 15, t);
-      const hugStart = 15;
-      const hugEnd = 34;
-      const hugP = smoothstep(hugStart, hugStart + 2.4, t) * (1 - smoothstep(hugEnd - 2.0, hugEnd, t));
-      const hugHold = smoothstep(hugStart + 1.2, hugStart + 3.2, t) * (1 - smoothstep(hugEnd - 1.2, hugEnd, t));
-
-      const kissStart = 34.5;
-      const kissEnd = 42.5;
-      const kissP = smoothstep(kissStart, kissStart + 1.4, t) * (1 - smoothstep(kissEnd - 1.4, kissEnd, t));
-
-      const nepaliP = smoothstep(43, 45, t) * (1 - smoothstep(52.5, 54.5, t));
-      const finaleP = smoothstep(54, 56.5, t);
-
-      // Captions & contrast backdrop
-      capReveal.classList.toggle('visible', started && t > 2.4 && t < 11.5);
-      capNepali.classList.toggle('visible', started && t >= 43.4 && t < 53.5);
-      capFinale.classList.toggle('visible', started && t >= 55.2);
-      textBackdrop.classList.toggle('active', started && (t >= 43.0));
-
-      // Audio volume curve (smooth swell on hug & kiss)
-      if (started && !audioEl.paused) {
-        const swell = hugHold * 0.16 + kissP * 0.12;
-        targetVolume = Math.min(0.95, 0.62 + swell);
-        const fadeIn = smoothstep(0, 3.5, t);
-        audioEl.volume = THREE.MathUtils.lerp(audioEl.volume, targetVolume * Math.max(0.15, fadeIn), 0.04);
-      }
-
-      // Reveal glow
-      const revealGlow = smoothstep(0.2, 4.5, t);
-      warmGardenLight.intensity = 0.25 + revealGlow * 2.1 + hugHold * 0.85 + kissP * 0.65;
-      auraLight.intensity = hugHold * 2.6 + kissP * 2.2;
-      hearts.material.opacity = kissP * 0.85;
-
-      // Positions & non-clipping staggered chest-to-chest stance
-      const startDist = 2.05;
-      const hugDist = 0.36;
-      const dist = THREE.MathUtils.lerp(startDist, hugDist, Math.max(approachP, hugP));
-
-      const rock = Math.sin(now * 1.15) * 0.065 * hugHold;
-      const squeeze = 0.96 + 0.04 * Math.sin(now * 0.9) * hugHold;
-      const breathA = Math.sin(now * 1.65) * 0.025;
-      const breathB = Math.sin(now * 1.65 + 0.6) * 0.025;
-
-      charA.root.position.set(-dist * 0.5 + rock, 0, 0.05 * hugHold);
-      charB.root.position.set(dist * 0.5 + rock, 0, -0.05 * hugHold);
-
-      const faceAngle = THREE.MathUtils.lerp(0.28, Math.PI * 0.5, Math.max(approachP, hugP));
-      charA.root.rotation.y = faceAngle - rock * 0.35;
-      charB.root.rotation.y = -faceAngle - rock * 0.35;
-
-      // Breathing & spine lean
-      charA.chest.scale.set(1 + breathA, 1, 1 + breathA);
-      charB.chest.scale.set(1 + breathB, 1, 1 + breathB);
-      charA.spine.rotation.z = -0.08 * hugHold * squeeze;
-      charB.spine.rotation.z = 0.08 * hugHold * squeeze;
-
-      // Full arm wrap + gentle back-rub micro-motion
-      const backRub = Math.sin(now * 2.2) * 0.08 * hugHold;
-      for (const [ch, dir] of [[charA, 1], [charB, -1]]) {
-        ch.leftArm.shoulder.rotation.set(-0.95 * hugP, dir * 0.65 * hugP, dir * (-0.55 * hugP));
-        ch.leftArm.elbow.rotation.x = -1.35 * hugP;
-        ch.leftArm.wrist.rotation.y = dir * (0.28 * hugP + backRub);
-
-        ch.rightArm.shoulder.rotation.set(-1.18 * hugP, -dir * 0.72 * hugP, -dir * (-0.48 * hugP));
-        ch.rightArm.elbow.rotation.x = -1.45 * hugP;
-        ch.rightArm.wrist.rotation.y = -dir * (0.25 * hugP - backRub);
-
-        // Head nuzzle during hug, tender tilt during kiss
-        ch.head.rotation.x = -0.08 * hugHold + 0.14 * kissP;
-        ch.head.rotation.z = dir * (0.16 * hugHold + 0.12 * kissP);
-        ch.skirtPivot.rotation.z = -rock * 0.9;
-      }
-
-      // Camera choreography
-      const camPos = new THREE.Vector3(0, 1.82, 9.2);
-      const camLook = new THREE.Vector3(0, 1.38, 0);
-
-      if (t < 7) {
-        const p = smoothstep(0, 7, t);
-        camPos.set(THREE.MathUtils.lerp(1.4, -0.6, p), 1.75, THREE.MathUtils.lerp(10.4, 6.2, p));
-      } else if (t < 15) {
-        const p = smoothstep(7, 15, t);
-        camPos.set(THREE.MathUtils.lerp(-0.6, 0.85, p), 1.62, THREE.MathUtils.lerp(6.2, 3.6, p));
-      } else if (t < 34.5) {
-        const p = (t - 15) / 19.5;
-        const orb = (p - 0.5) * 0.75;
-        camPos.set(Math.sin(orb) * 3.1, 1.54 + Math.sin(now * 0.6) * 0.05, Math.cos(orb) * 3.1);
-        camLook.set(0, 1.42, 0);
-      } else if (t < 43) {
-        camPos.set(0.35, 1.63, 1.75);
-        camLook.set(0, 1.57, 0);
+      if (started) {
+        t += dt;
+        updateStory(t, dt);
       } else {
-        const pull = smoothstep(43, 60, t);
-        camPos.set(0, THREE.MathUtils.lerp(2.0, 3.3, pull), THREE.MathUtils.lerp(5.8, 11.8, pull));
-        camLook.set(0, THREE.MathUtils.lerp(1.55, 2.55, pull), -2.5 * pull);
+        camera.position.set(0, 2.2, 13.5);
+        camera.lookAt(0, 1.3, 0);
       }
 
-      camera.position.lerp(camPos, 0.045);
-      camera.lookAt(camLook);
-
-      // Fireworks in Scene F
-      if (finaleP > 0.15 && now - lastBurst > (isMobile ? 1.45 : 0.95)) {
-        spawnFirework();
-        lastBurst = now;
-      }
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.age += 0.016;
-        const pos = b.pts.geometry.attributes.position.array;
-        for (let j = 0; j < b.vel.length; j++) {
-          b.vel[j].y -= 0.018;
-          pos[j * 3] += b.vel[j].x * 0.016;
-          pos[j * 3 + 1] += b.vel[j].y * 0.016;
-          pos[j * 3 + 2] += b.vel[j].z * 0.016;
-        }
-        b.pts.geometry.attributes.position.needsUpdate = true;
-        b.pts.material.opacity = Math.max(0, 1 - b.age / b.maxAge);
-        if (b.age >= b.maxAge) {
-          scene.remove(b.pts);
-          b.pts.geometry.dispose();
-          b.pts.material.dispose();
-          bursts.splice(i, 1);
-        }
-      }
-
-      if (started && t > 63.5 && !replayShown) {
-        replayShown = true;
-        replayBtn.classList.add('visible');
-      }
-
-      composer.render();
+      renderer.render(scene, camera);
     }
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      composer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
     });
 
-    animate();
+    window.onload = () => animate();
+  })();
   </script>
 </body>
 </html>
+```
