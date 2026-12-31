@@ -377,6 +377,40 @@
       transform: scale(1.06);
     }
 
+    /* Discreet optional local MP3 upload button next to audio toggle */
+    #upload-mp3-btn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: calc(max(16px, env(safe-area-inset-right)) + 52px);
+      z-index: 25;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 208, 139, 0.35);
+      background: rgba(10, 16, 38, 0.42);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease, border-color 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #upload-mp3-btn.active {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+
+    #upload-mp3-btn:hover {
+      opacity: 1;
+      border-color: rgba(244, 208, 139, 0.8);
+      transform: scale(1.06);
+    }
+
     /* Subtle bottom progress bar + hover/tap scene dots */
     #timeline-ui {
       position: fixed;
@@ -482,6 +516,10 @@
   <div id="vignette"></div>
   <div id="cinema-veil"></div>
 
+  <!-- Custom Soundtrack: "until i found you.mp3" with graceful Web Audio fallback -->
+  <audio id="bgMusic" src="until i found you.mp3" loop preload="auto"></audio>
+  <input id="mp3-file-input" type="file" accept="audio/mpeg,audio/mp3,audio/*" style="display:none;" />
+
   <!-- Intro Overlay -->
   <div id="intro-overlay">
     <div class="intro-spark-wrap">
@@ -527,6 +565,15 @@
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
       <line x1="23" y1="9" x2="17" y2="15"></line>
       <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Discreet Optional Local MP3 Upload Button -->
+  <button id="upload-mp3-btn" type="button" aria-label="Load local MP3" title="Load 'until i found you.mp3'">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
     </svg>
   </button>
 
@@ -614,6 +661,11 @@
         this.chordTimer = null;
         this.chordIndex = 0;
         this.lastChimeTime = 0;
+        // Custom HTML5 MP3 support ("until i found you.mp3")
+        this.bgMusic = document.getElementById('bgMusic');
+        this.usingMP3 = false;
+        this.mp3FadeTimer = null;
+        this.targetMP3Volume = 0.72;
         // Emotional progression: Fmaj7 -> Dm9 -> Bbmaj7 -> Csus4/C
         this.chords = [
           [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
@@ -621,44 +673,129 @@
           [116.54, 174.61, 220.00, 293.66, 349.23], // Bbmaj7
           [130.81, 196.00, 261.63, 329.63, 392.00]  // Cmaj7/add9
         ];
+
+        // If the external MP3 fails to load, gracefully fall back to Web Audio piano/strings
+        if (this.bgMusic) {
+          this.bgMusic.addEventListener('error', () => {
+            if (this.usingMP3) {
+              this.usingMP3 = false;
+              this.startFallbackMusic();
+            }
+          });
+        }
       }
 
       start() {
         if (this.isStarted) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
+        this.isStarted = true;
 
-        this.ctx = new AudioCtx();
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+          this.masterGain.gain.exponentialRampToValueAtTime(0.75, this.ctx.currentTime + 2.8);
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.setValueAtTime(0.55, this.ctx.currentTime);
+          this.musicGain.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+          this.startMidnightBreeze();
         }
 
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-        this.masterGain.gain.exponentialRampToValueAtTime(0.75, this.ctx.currentTime + 2.8);
+        // Attempt to play "until i found you.mp3" with smooth fade-in
+        if (this.bgMusic) {
+          this.bgMusic.volume = 0.0;
+          const playPromise = this.bgMusic.play();
+          if (playPromise !== undefined) {
+            playPromise.then(() => {
+              this.usingMP3 = true;
+              this.fadeMP3Volume(this.targetMP3Volume, 2600);
+            }).catch(() => {
+              this.usingMP3 = false;
+              this.startFallbackMusic();
+            });
+          } else {
+            this.startFallbackMusic();
+          }
+        } else {
+          this.startFallbackMusic();
+        }
+      }
 
-        this.musicGain = this.ctx.createGain();
-        this.musicGain.gain.setValueAtTime(0.55, this.ctx.currentTime);
-        this.musicGain.connect(this.masterGain);
-        this.masterGain.connect(this.ctx.destination);
+      startFallbackMusic() {
+        if (this.chordTimer) return;
+        if (this.ctx) {
+          this.playProgressionLoop();
+        }
+      }
 
-        this.startMidnightBreeze();
-        this.playProgressionLoop();
-        this.isStarted = true;
+      loadLocalMP3(file) {
+        if (!file || !this.bgMusic) return;
+        const url = URL.createObjectURL(file);
+        this.bgMusic.src = url;
+        this.bgMusic.load();
+        // Stop procedural fallback chords so the custom MP3 takes center stage
+        if (this.chordTimer) {
+          clearInterval(this.chordTimer);
+          this.chordTimer = null;
+        }
+        this.bgMusic.volume = 0.0;
+        this.bgMusic.play().then(() => {
+          this.usingMP3 = true;
+          this.bgMusic.muted = this.isMuted;
+          if (!this.isMuted) {
+            this.fadeMP3Volume(this.targetMP3Volume, 1800);
+          }
+        }).catch(() => {
+          this.usingMP3 = false;
+          this.startFallbackMusic();
+        });
+      }
+
+      fadeMP3Volume(target, durationMs = 1800) {
+        if (!this.bgMusic) return;
+        if (this.mp3FadeTimer) clearInterval(this.mp3FadeTimer);
+        const startVol = this.bgMusic.volume;
+        const steps = 30;
+        const stepMs = durationMs / steps;
+        let current = 0;
+        this.mp3FadeTimer = setInterval(() => {
+          current++;
+          const ratio = current / steps;
+          this.bgMusic.volume = clamp(lerp(startVol, target, ratio), 0, 1);
+          if (current >= steps) {
+            clearInterval(this.mp3FadeTimer);
+            this.mp3FadeTimer = null;
+          }
+        }, stepMs);
       }
 
       toggleMute() {
-        if (!this.ctx || !this.masterGain) return this.isMuted;
         this.isMuted = !this.isMuted;
-        const now = this.ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : 0.75, now, 0.25);
+        if (this.bgMusic) {
+          this.bgMusic.muted = this.isMuted;
+        }
+        if (this.ctx && this.masterGain) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : 0.75, now, 0.25);
+        }
         return this.isMuted;
       }
 
       setMoodIntensity(level) {
+        const clamped = clamp(level, 0, 1);
+        if (this.usingMP3 && this.bgMusic && !this.isMuted && !this.mp3FadeTimer) {
+          // Subtle emotional swell during the hug & kiss
+          const desired = lerp(0.64, 0.92, clamped);
+          this.bgMusic.volume = lerp(this.bgMusic.volume, desired, 0.03);
+        }
         if (!this.ctx || !this.musicGain) return;
-        const target = lerp(0.45, 0.85, clamp(level, 0, 1));
+        const target = lerp(0.45, 0.85, clamped);
         this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.9);
       }
 
@@ -1203,11 +1340,9 @@
 
     // -------------------------------------------------------------------------
     // Stylized, Articulated 3D Human Character Builder (NO external URLs)
-    // Hierarchy: root -> pelvis -> torso -> neck -> head
-    //            torso -> leftShoulder -> leftUpperArm -> leftElbow -> leftForearm -> leftHand
-    //            torso -> rightShoulder -> rightUpperArm -> rightElbow -> rightForearm -> rightHand
-    //            pelvis -> leftHip -> leftUpperLeg -> leftKnee -> leftLowerLeg
-    //            pelvis -> rightHip -> rightUpperLeg -> rightKnee -> rightLowerLeg
+    // Hierarchy: root -> pelvis -> spine -> chest -> neck -> head
+    //            chest -> clavicle -> shoulder -> elbow -> wrist -> hand (with fingers)
+    //            pelvis -> hip -> knee -> ankle
     // -------------------------------------------------------------------------
     function buildCharacter(opts) {
       const {
@@ -1216,13 +1351,23 @@
         hairColor = 0x1c1412,
         outfitPrimary = 0x162040,
         outfitAccent = 0xf4d08b,
+        outfitRoughness = 0.62,
+        outfitMetalness = 0.14,
+        emissiveColor = 0x000000,
+        emissiveIntensity = 0.0,
         isDress = false
       } = opts;
 
       const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.56, metalness: 0.04 });
       const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.62, metalness: 0.12 });
-      const outfitMat = new THREE.MeshStandardMaterial({ color: outfitPrimary, roughness: 0.62, metalness: 0.14 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: outfitAccent, roughness: 0.42, metalness: 0.38 });
+      const outfitMat = new THREE.MeshStandardMaterial({
+        color: outfitPrimary,
+        roughness: outfitRoughness,
+        metalness: outfitMetalness,
+        emissive: emissiveColor,
+        emissiveIntensity: emissiveIntensity
+      });
+      const accentMat = new THREE.MeshStandardMaterial({ color: outfitAccent, roughness: 0.34, metalness: 0.48 });
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x191215 });
 
       const root = new THREE.Group();
@@ -1232,42 +1377,58 @@
       pelvis.position.set(0, 0.92, 0);
       root.add(pelvis);
 
-      // Torso (tapered, elegant proportions)
-      const torso = new THREE.Group();
-      pelvis.add(torso);
+      // Lower Spine & Upper Chest (allows natural forward lean, side sway & breathing)
+      const spine = new THREE.Group();
+      pelvis.add(spine);
 
-      const lowerTorso = new THREE.Mesh(new THREE.CylinderGeometry(isDress ? 0.125 : 0.145, isDress ? 0.15 : 0.135, 0.24, 16), outfitMat);
+      const lowerTorso = new THREE.Mesh(
+        new THREE.CylinderGeometry(isDress ? 0.122 : 0.142, isDress ? 0.148 : 0.132, 0.24, 18),
+        outfitMat
+      );
       lowerTorso.position.y = 0.12;
       lowerTorso.castShadow = true;
-      torso.add(lowerTorso);
-
-      const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(isDress ? 0.165 : 0.195, isDress ? 0.125 : 0.145, 0.32, 16), outfitMat);
-      upperTorso.position.y = 0.38;
-      upperTorso.castShadow = true;
-      torso.add(upperTorso);
+      spine.add(lowerTorso);
 
       // Subtle champagne gold / rose waist ribbon or belt accent
-      const waistBelt = new THREE.Mesh(new THREE.CylinderGeometry(isDress ? 0.132 : 0.144, isDress ? 0.132 : 0.144, 0.045, 16), accentMat);
+      const waistBelt = new THREE.Mesh(
+        new THREE.CylinderGeometry(isDress ? 0.128 : 0.14, isDress ? 0.128 : 0.14, 0.042, 18),
+        accentMat
+      );
       waistBelt.position.y = 0.21;
-      torso.add(waistBelt);
+      spine.add(waistBelt);
 
-      // Flowing evening gown skirt for Character B (Sabuu)
+      const chest = new THREE.Group();
+      chest.position.set(0, 0.22, 0);
+      spine.add(chest);
+
+      const upperTorso = new THREE.Mesh(
+        new THREE.CylinderGeometry(isDress ? 0.16 : 0.19, isDress ? 0.122 : 0.142, 0.32, 18),
+        outfitMat
+      );
+      upperTorso.position.y = 0.16;
+      upperTorso.castShadow = true;
+      chest.add(upperTorso);
+
+      // Flowing evening gown skirt for Character B (Sabuu) with secondary sway group
+      let skirtGroup = null;
       if (isDress) {
-        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.34, 0.88, 22), outfitMat);
+        skirtGroup = new THREE.Group();
+        pelvis.add(skirtGroup);
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.34, 0.88, 24), outfitMat);
         skirt.position.y = -0.39;
         skirt.castShadow = true;
-        pelvis.add(skirt);
+        skirtGroup.add(skirt);
 
         const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 28), accentMat);
         skirtTrim.rotation.x = Math.PI / 2;
         skirtTrim.position.y = -0.82;
-        pelvis.add(skirtTrim);
+        skirtGroup.add(skirtTrim);
       }
 
       // Neck & Head
       const neck = new THREE.Group();
-      neck.position.set(0, 0.56, 0);
-      torso.add(neck);
+      neck.position.set(0, 0.34, 0);
+      chest.add(neck);
 
       const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.12, 12), skinMat);
       neckMesh.position.y = 0.05;
@@ -1294,40 +1455,49 @@
       rightEye.scale.set(1, 0.82, 0.5);
       head.add(rightEye);
 
-      // Stylized Layered Hair
+      // Stylized Layered Hair with secondary sway pivot
       const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.166, 20, 16), hairMat);
       hairCap.position.set(0, 0.165, -0.018);
       hairCap.scale.set(0.96, 1.02, 1.0);
       head.add(hairCap);
 
+      let hairSwayGroup = null;
       if (isDress) {
-        // Long softly layered hair draping past shoulders
+        hairSwayGroup = new THREE.Group();
+        hairSwayGroup.position.set(0, 0.14, -0.08);
+        head.add(hairSwayGroup);
         const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.185, 0.42, 16), hairMat);
-        backHair.position.set(0, 0.01, -0.095);
+        backHair.position.set(0, -0.14, -0.015);
         backHair.scale.set(1.0, 1.0, 0.65);
-        head.add(backHair);
+        hairSwayGroup.add(backHair);
         // Delicate golden hairpin glow
         const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), accentMat);
         pin.position.set(0.11, 0.21, -0.06);
         head.add(pin);
       } else {
-        // Groomed modern hair volume
         const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), hairMat);
         topHair.position.set(0, 0.25, 0.045);
         topHair.scale.set(1.05, 0.55, 0.92);
         head.add(topHair);
       }
 
-      // Articulated Arms
+      // Articulated Arms with Clavicle -> Shoulder -> Elbow -> Wrist -> Hand & Finger Silhouette
       function createArm(side) {
+        const clavicle = new THREE.Group();
+        clavicle.position.set(side * (isDress ? 0.095 : 0.115), 0.275, 0);
+        chest.add(clavicle);
+
         const shoulder = new THREE.Group();
-        shoulder.position.set(side * (isDress ? 0.19 : 0.225), 0.5, 0);
-        torso.add(shoulder);
+        shoulder.position.set(side * (isDress ? 0.095 : 0.11), 0, 0);
+        clavicle.add(shoulder);
 
         const cap = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), outfitMat);
         shoulder.add(cap);
 
-        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.039, 0.27, 12), isDress ? skinMat : outfitMat);
+        const upperArm = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.046, 0.039, 0.27, 12),
+          isDress ? skinMat : outfitMat
+        );
         upperArm.position.y = -0.135;
         upperArm.castShadow = true;
         shoulder.add(upperArm);
@@ -1336,16 +1506,27 @@
         elbow.position.set(0, -0.27, 0);
         shoulder.add(elbow);
 
-        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.25, 12), isDress ? skinMat : outfitMat);
+        const forearm = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.038, 0.031, 0.25, 12),
+          isDress ? skinMat : outfitMat
+        );
         forearm.position.y = -0.125;
         elbow.add(forearm);
 
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), skinMat);
-        hand.position.set(0, -0.26, 0.01);
-        hand.scale.set(0.85, 1.15, 0.65);
-        elbow.add(hand);
+        const wrist = new THREE.Group();
+        wrist.position.set(0, -0.25, 0);
+        elbow.add(wrist);
 
-        return { shoulder, elbow, hand };
+        // Palm + delicate tapered finger silhouette so hands rest convincingly on the back
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.072, 0.02), skinMat);
+        hand.position.set(0, -0.036, 0);
+        wrist.add(hand);
+
+        const fingers = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.055, 0.015), skinMat);
+        fingers.position.set(0, -0.09, 0.004);
+        wrist.add(fingers);
+
+        return { clavicle, shoulder, elbow, wrist, hand };
       }
 
       const leftArm = createArm(-1);
@@ -1380,29 +1561,38 @@
       const rightLeg = createLeg(1);
 
       return {
-        root, pelvis, torso, neck, head,
+        root, pelvis, spine, chest, torso: chest, neck, head,
         leftEye, rightEye,
         leftArm, rightArm,
-        leftLeg, rightLeg
+        leftLeg, rightLeg,
+        skirtGroup, hairSwayGroup
       };
     }
 
-    // Character A (User): Midnight navy tailored suit with champagne gold accents
+    // Character A (User): Sleek Z-Black tailored suit with satin-black sheen for rim lighting
     const charA = buildCharacter({
       heightScale: 1.03,
       skinColor: 0xe3b695,
-      hairColor: 0x181312,
-      outfitPrimary: 0x162246,
-      outfitAccent: 0xf4d08b,
+      hairColor: 0x121010,
+      outfitPrimary: 0x0a0a0c,
+      outfitAccent: 0x1c1d22,
+      outfitRoughness: 0.36,
+      outfitMetalness: 0.38,
+      emissiveColor: 0x0c0e14,
+      emissiveIntensity: 0.22,
       isDress: false
     });
-    // Character B (Sabuu): Elegant soft ivory/champagne & blush rose evening gown
+    // Character B (Sabuu): Radiant warm golden-marigold / sunlit butter yellow evening gown
     const charB = buildCharacter({
       heightScale: 0.96,
       skinColor: 0xecc4a5,
       hairColor: 0x1b1210,
-      outfitPrimary: 0xf0c2cb,
-      outfitAccent: 0xffe9b5,
+      outfitPrimary: 0xf4c430,
+      outfitAccent: 0xfff3c4,
+      outfitRoughness: 0.44,
+      outfitMetalness: 0.18,
+      emissiveColor: 0x8f6b0c,
+      emissiveIntensity: 0.22,
       isDress: true
     });
 
@@ -1590,6 +1780,8 @@
     const startBtn = document.getElementById('start-btn');
     const replayBtn = document.getElementById('replay-btn');
     const audioToggle = document.getElementById('audio-toggle');
+    const uploadMp3Btn = document.getElementById('upload-mp3-btn');
+    const mp3FileInput = document.getElementById('mp3-file-input');
     const iconOn = document.getElementById('icon-sound-on');
     const iconOff = document.getElementById('icon-sound-off');
     const timelineUI = document.getElementById('timeline-ui');
@@ -1620,10 +1812,22 @@
       audio.start();
       introOverlay.classList.add('hidden');
       audioToggle.classList.add('active');
+      uploadMp3Btn.classList.add('active');
       timelineUI.classList.add('active');
     }
 
     startBtn.addEventListener('click', beginExperience);
+
+    uploadMp3Btn.addEventListener('click', () => {
+      mp3FileInput.click();
+    });
+
+    mp3FileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        audio.loadLocalMP3(file);
+      }
+    });
 
     replayBtn.addEventListener('click', () => {
       t = 0;
@@ -1663,17 +1867,22 @@
     const camTarget = new THREE.Vector3();
 
     function updateStory(timeSec, dt) {
-      // Smooth global breathing rhythm
-      const breath = Math.sin(timeSec * 1.45) * 0.5 + 0.5;
-      charA.torso.scale.set(1 + breath * 0.018, 1 + breath * 0.012, 1 + breath * 0.022);
-      charB.torso.scale.set(1 + breath * 0.016, 1 + breath * 0.01, 1 + breath * 0.02);
+      // Slightly phase-offset living breathing rhythms (feels deeply human, not robotic)
+      const breathA = Math.sin(timeSec * 1.38) * 0.5 + 0.5;
+      const breathB = Math.sin(timeSec * 1.52 + 0.85) * 0.5 + 0.5;
+      charA.chest.scale.set(1 + breathA * 0.022, 1 + breathA * 0.014, 1 + breathA * 0.028);
+      charB.chest.scale.set(1 + breathB * 0.02, 1 + breathB * 0.012, 1 + breathB * 0.024);
 
-      // Compute continuous blend weights
+      // Multi-stage timeline blend weights
       const revealP   = smoothstep(0, 11, timeSec);
       const turnP     = easeInOutSine(smoothstep(10.5, 13.5, timeSec));
-      const walkP     = easeInOutCubic(smoothstep(12.2, 20.8, timeSec));
-      const hugInP    = easeInOutCubic(smoothstep(20.6, 23.6, timeSec));
-      const hugOutP   = easeInOutCubic(smoothstep(37.2, 40.0, timeSec));
+      const walkP     = easeInOutCubic(smoothstep(12.2, 20.6, timeSec));
+
+      // Scene C (21–38s) 5-Stage Ultra-Realistic Hug Weights:
+      const reachP    = Math.sin(smoothstep(20.1, 22.8, timeSec) * Math.PI); // Opening & welcoming arm arc
+      const hugInP    = easeInOutCubic(smoothstep(21.2, 24.4, timeSec));     // Closing distance & wrapping
+      const squeezeP  = Math.sin(smoothstep(25.2, 31.8, timeSec) * Math.PI); // Gentle comfort squeeze pulse
+      const hugOutP   = easeInOutCubic(smoothstep(37.0, 40.0, timeSec));
       const hugWeight = hugInP * (1 - hugOutP);
 
       const kissInP   = easeInOutCubic(smoothstep(40.0, 42.8, timeSec));
@@ -1681,26 +1890,43 @@
       const kissBackP = easeInOutCubic(smoothstep(45.8, 48.8, timeSec));
       const finalHugW = clamp(hugWeight + kissBackP, 0, 1);
 
-      // Positions: start apart (x = ±1.65), walk to embrace (x = ±0.23)
-      // During kiss peak, separate slightly to x = ±0.34 then return
-      const sep = lerp(1.65, 0.23, walkP) + kissInP * (1 - kissBackP) * 0.11;
-      const rock = Math.sin(timeSec * 0.95) * 0.045 * finalHugW;
-      charA.root.position.set(-sep + rock * 0.35, 0, 0);
-      charB.root.position.set(sep + rock * 0.35, 0, 0);
+      // Non-clipping offset chest-to-chest stance:
+      // Slightly staggered on Z so heads/noses nestle softly over shoulders instead of colliding!
+      const sep = lerp(1.65, 0.285, walkP) + kissInP * (1 - kissBackP) * 0.085;
+      const offsetZ = lerp(0, 0.055, finalHugW); // subtle natural left/right cheek-nestle offset
+      const rock = Math.sin(timeSec * 0.88) * 0.052 * finalHugW;
+      const rockShiftX = Math.sin(timeSec * 0.88) * 0.024 * finalHugW;
+      const backRub = Math.sin(timeSec * 1.95) * 0.095 * finalHugW; // subtle comforting hand rub on back
+
+      charA.root.position.set(-sep + rockShiftX, 0, -offsetZ);
+      charB.root.position.set(sep + rockShiftX, 0, offsetZ);
 
       // Subtle walking bob
-      const walkingNow = smoothstep(12.2, 13.2, timeSec) * (1 - smoothstep(19.8, 21.0, timeSec));
+      const walkingNow = smoothstep(12.2, 13.2, timeSec) * (1 - smoothstep(19.6, 20.8, timeSec));
       const bob = Math.abs(Math.sin(timeSec * 5.2)) * 0.032 * walkingNow;
-      charA.pelvis.position.y = 0.92 + bob;
-      charB.pelvis.position.y = 0.92 + bob;
+      charA.pelvis.position.y = 0.92 + bob - finalHugW * 0.018; // slightly relaxed grounded stance
+      charB.pelvis.position.y = 0.92 + bob - finalHugW * 0.015;
 
-      // Turn toward each other smoothly
-      charA.root.rotation.y = lerp(0.18, Math.PI / 2, turnP);
-      charB.root.rotation.y = lerp(-0.18, -Math.PI / 2, turnP);
+      // Turn toward each other smoothly, with a tiny comforting twist during the embrace
+      charA.root.rotation.y = lerp(0.18, Math.PI / 2, turnP) + finalHugW * 0.06;
+      charB.root.rotation.y = lerp(-0.18, -Math.PI / 2, turnP) - finalHugW * 0.06;
 
-      // Gentle rocking torso sway during the deep hug
-      charA.torso.rotation.z = rock;
-      charB.torso.rotation.z = rock;
+      // Natural spine & chest lean into the embrace + synchronized rocking sway
+      const kissLean = smoothstep(42.2, 43.9, timeSec) * (1 - smoothstep(45.1, 46.8, timeSec));
+      charA.spine.rotation.set(finalHugW * 0.095 + kissLean * 0.07 + squeezeP * 0.03, 0, rock * 0.72);
+      charB.spine.rotation.set(finalHugW * 0.085 + kissLean * 0.07 + squeezeP * 0.03, 0, rock * 0.72);
+
+      charA.chest.rotation.set(breathA * 0.018, 0, rock * 0.45);
+      charB.chest.rotation.set(breathB * 0.018, 0, rock * 0.45);
+
+      // Secondary motion for Sabuu's flowing yellow gown skirt & hair
+      if (charB.skirtGroup) {
+        charB.skirtGroup.rotation.z = -rock * 0.85;
+      }
+      if (charB.hairSwayGroup) {
+        charB.hairSwayGroup.rotation.z = -rock * 1.15;
+        charB.hairSwayGroup.rotation.x = finalHugW * 0.14;
+      }
 
       // Leg stride animation during Scene B
       const stride = Math.sin(timeSec * 5.2) * 0.32 * walkingNow;
@@ -1709,60 +1935,83 @@
       charA.leftLeg.knee.rotation.x = Math.max(0, -stride * 0.5);
       charA.rightLeg.knee.rotation.x = Math.max(0, stride * 0.5);
 
-      // Arm Articulation:
-      // Idle -> Walk counter-swing -> Deep Hug wrap around back -> Soft Kiss hold
+      // Full Multi-Joint Arm Articulation:
+      // Stage 1: Welcoming reach outward -> Stage 2/3/4: Real wrap around partner's back (NO torso clipping)
       const armWalk = -stride * 0.65;
       const hugLift = finalHugW;
       const kissHold = kissInP * (1 - kissBackP);
 
-      // Character A Arms
+      // Character A (Z-Black Suit): Right arm wraps warmly around mid-back, Left arm curves higher to shoulder blade
+      charA.leftArm.clavicle.rotation.z = lerp(0, 0.12, hugLift) + breathA * 0.02;
       charA.leftArm.shoulder.rotation.set(
-        lerp(armWalk, -1.08, hugLift) - kissHold * 0.65,
-        lerp(0, 0.42, hugLift),
-        lerp(-0.08, 0.12, hugLift)
+        lerp(armWalk, -1.24, hugLift) - reachP * 0.45 - kissHold * 0.45 + squeezeP * 0.06,
+        lerp(0, 0.66, hugLift) - reachP * 0.28,
+        lerp(-0.08, 0.26, hugLift) + reachP * 0.22
       );
-      charA.leftArm.elbow.rotation.set(lerp(0, -0.95, hugLift) - kissHold * 0.55, 0, lerp(0, 0.38, hugLift));
+      charA.leftArm.elbow.rotation.set(
+        lerp(0, -1.16, hugLift) + backRub * 0.5 - kissHold * 0.35,
+        0,
+        lerp(0, 0.44, hugLift)
+      );
+      charA.leftArm.wrist.rotation.set(0.18 * hugLift, 0, -0.22 * hugLift);
 
+      charA.rightArm.clavicle.rotation.z = lerp(0, -0.1, hugLift) - breathA * 0.02;
       charA.rightArm.shoulder.rotation.set(
-        lerp(-armWalk, -1.05, hugLift) - kissHold * 0.6,
-        lerp(0, -0.46, hugLift),
-        lerp(0.08, -0.14, hugLift)
+        lerp(-armWalk, -1.04, hugLift) - reachP * 0.45 - kissHold * 0.4 + squeezeP * 0.07,
+        lerp(0, -0.72, hugLift) + reachP * 0.28,
+        lerp(0.08, -0.26, hugLift) - reachP * 0.22
       );
-      charA.rightArm.elbow.rotation.set(lerp(0, -1.02, hugLift) - kissHold * 0.5, 0, lerp(0, -0.36, hugLift));
+      charA.rightArm.elbow.rotation.set(
+        lerp(0, -1.22, hugLift) - backRub * 0.65 - kissHold * 0.35,
+        0,
+        lerp(0, -0.46, hugLift)
+      );
+      charA.rightArm.wrist.rotation.set(0.16 * hugLift, 0, 0.2 * hugLift);
 
-      // Character B Arms (gracefully draped over shoulders/back during embrace)
+      // Character B (Golden Yellow Gown): Arms wrap gracefully over/under shoulders with flat resting hands
+      charB.leftArm.clavicle.rotation.z = lerp(0, 0.12, hugLift) + breathB * 0.025;
       charB.leftArm.shoulder.rotation.set(
-        lerp(armWalk, -1.24, hugLift) - kissHold * 0.58,
-        lerp(0, 0.4, hugLift),
-        lerp(-0.08, 0.16, hugLift)
+        lerp(armWalk, -1.36, hugLift) - reachP * 0.38 - kissHold * 0.38 + squeezeP * 0.05,
+        lerp(0, 0.64, hugLift) - reachP * 0.25,
+        lerp(-0.08, 0.28, hugLift) + reachP * 0.2
       );
-      charB.leftArm.elbow.rotation.set(lerp(0, -0.92, hugLift) - kissHold * 0.52, 0, lerp(0, 0.34, hugLift));
+      charB.leftArm.elbow.rotation.set(
+        lerp(0, -1.14, hugLift) + backRub * 0.4 - kissHold * 0.35,
+        0,
+        lerp(0, 0.42, hugLift)
+      );
+      charB.leftArm.wrist.rotation.set(0.2 * hugLift, 0, -0.2 * hugLift);
 
+      charB.rightArm.clavicle.rotation.z = lerp(0, -0.1, hugLift) - breathB * 0.025;
       charB.rightArm.shoulder.rotation.set(
-        lerp(-armWalk, -1.28, hugLift) - kissHold * 0.62,
-        lerp(0, -0.44, hugLift),
-        lerp(0.08, -0.16, hugLift)
+        lerp(-armWalk, -1.32, hugLift) - reachP * 0.38 - kissHold * 0.4 + squeezeP * 0.05,
+        lerp(0, -0.66, hugLift) + reachP * 0.25,
+        lerp(0.08, -0.28, hugLift) - reachP * 0.2
       );
-      charB.rightArm.elbow.rotation.set(lerp(0, -0.96, hugLift) - kissHold * 0.54, 0, lerp(0, -0.32, hugLift));
+      charB.rightArm.elbow.rotation.set(
+        lerp(0, -1.18, hugLift) - backRub * 0.35 - kissHold * 0.35,
+        0,
+        lerp(0, -0.44, hugLift)
+      );
+      charB.rightArm.wrist.rotation.set(0.18 * hugLift, 0, 0.22 * hugLift);
 
-      // Head / Neck tilts for deep hug & gentle kiss
-      const kissLean = smoothstep(42.2, 43.9, timeSec) * (1 - smoothstep(45.1, 46.8, timeSec));
-      charA.torso.rotation.x = kissLean * 0.08 + hugWeight * 0.04;
-      charB.torso.rotation.x = kissLean * 0.08 + hugWeight * 0.04;
-
+      // Gentle Head Nuzzle & Neck Tilts (Sabuu rests cheek near his shoulder, he tilts softly down toward her hair)
+      charA.neck.rotation.set(finalHugW * 0.1 + kissLean * -0.04, 0, finalHugW * 0.06);
       charA.head.rotation.set(
-        kissLean * -0.06 + finalHugW * 0.08,
-        finalHugW * -0.24,
-        finalHugW * 0.12 + kissLean * 0.11
+        kissLean * -0.06 + finalHugW * 0.14,
+        finalHugW * -0.32,
+        finalHugW * 0.16 + kissLean * 0.11
       );
+
+      charB.neck.rotation.set(finalHugW * 0.08 + kissLean * -0.06, 0, finalHugW * -0.08);
       charB.head.rotation.set(
-        kissLean * -0.1 + finalHugW * 0.06,
-        finalHugW * 0.24,
-        finalHugW * -0.14 + kissLean * -0.11
+        kissLean * -0.1 + finalHugW * 0.04,
+        finalHugW * 0.36,
+        finalHugW * -0.2 + kissLean * -0.11
       );
 
       // Softly close eyes during hug & kiss
-      const eyeOpen = lerp(0.82, 0.12, clamp(finalHugW * 0.85 + kissLean, 0, 1));
+      const eyeOpen = lerp(0.82, 0.12, clamp(finalHugW * 0.9 + kissLean, 0, 1));
       charA.leftEye.scale.y = eyeOpen; charA.rightEye.scale.y = eyeOpen;
       charB.leftEye.scale.y = eyeOpen; charB.rightEye.scale.y = eyeOpen;
 
