@@ -1,0 +1,1953 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Final Embrace — A New Year Surprise for Sabuu</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Great Vibes, and Noto Serif Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Three.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --midnight: #0a1026;
+      --lavender: #2a1f4a;
+      --gold: #f4d08b;
+      --rose: #f2b6c1;
+      --ivory: #fff8ee;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050814;
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #121836 0%, #050814 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Subtle dark contrast veil used during Scene E & F for crystal clear typography */
+    #cinema-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 36%, rgba(8, 11, 28, 0.52) 0%, rgba(5, 8, 20, 0.25) 55%, rgba(5, 8, 20, 0.65) 100%);
+      opacity: 0;
+      transition: opacity 2.2s ease;
+    }
+
+    /* Soft cinematic vignette */
+    #vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(4,6,16,0.58) 100%);
+    }
+
+    /* Intro Overlay: Single pulsing golden particle + elegant button */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at 50% 50%, #0d1228 0%, #040611 72%, #020309 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.8s ease;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-spark-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 34px;
+    }
+
+    .intro-spark-core {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff6dc;
+      box-shadow:
+        0 0 14px 4px rgba(244, 208, 139, 0.95),
+        0 0 34px 12px rgba(244, 208, 139, 0.45),
+        0 0 70px 28px rgba(242, 182, 193, 0.18);
+      animation: sparkPulse 2.8s ease-in-out infinite;
+    }
+
+    .intro-spark-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 208, 139, 0.32);
+      animation: ringPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes sparkPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.38); opacity: 1; }
+    }
+
+    @keyframes ringPulse {
+      0% { transform: scale(0.75); opacity: 0.65; }
+      70%, 100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .intro-dedication {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.4vw, 1.25rem);
+      letter-spacing: 0.14em;
+      color: rgba(255, 248, 238, 0.72);
+      margin-bottom: 26px;
+      font-weight: 300;
+    }
+
+    #start-btn {
+      position: relative;
+      background: linear-gradient(135deg, rgba(244, 208, 139, 0.16), rgba(242, 182, 193, 0.1));
+      border: 1px solid rgba(244, 208, 139, 0.55);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.8vw, 1.28rem);
+      letter-spacing: 0.1em;
+      padding: 15px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(244, 208, 139, 0.15), inset 0 0 18px rgba(255, 248, 238, 0.06);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+
+    #start-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(244, 208, 139, 0.9);
+      box-shadow: 0 12px 38px rgba(244, 208, 139, 0.32), inset 0 0 22px rgba(244, 208, 139, 0.16);
+      background: linear-gradient(135deg, rgba(244, 208, 139, 0.24), rgba(242, 182, 193, 0.16));
+    }
+
+    #start-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Typography Overlay Layer */
+    #story-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(24px, 6vh, 64px) clamp(18px, 5vw, 48px) 84px;
+      text-align: center;
+    }
+
+    .scene-text {
+      position: absolute;
+      left: 50%;
+      width: min(92vw, 820px);
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .scene-text.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Scene A: Handwritten reveal line */
+    #text-scene-a {
+      top: clamp(12%, 15vh, 18%);
+    }
+
+    .handwritten {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.9rem, 5.2vw, 3.6rem);
+      line-height: 1.32;
+      color: var(--ivory);
+      font-weight: 400;
+      text-shadow:
+        0 0 18px rgba(244, 208, 139, 0.45),
+        0 2px 24px rgba(5, 8, 20, 0.85);
+      letter-spacing: 0.02em;
+    }
+
+    /* Scene E: Exact Nepali love message */
+    #text-scene-e {
+      top: clamp(10%, 14vh, 19%);
+    }
+
+    .nepali-text {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: clamp(1.75rem, 4.9vw, 3.35rem);
+      font-weight: 500;
+      line-height: 1.5;
+      color: #fff6e0;
+      text-shadow:
+        0 0 24px rgba(244, 208, 139, 0.62),
+        0 0 48px rgba(242, 182, 193, 0.28),
+        0 3px 18px rgba(4, 6, 16, 0.92);
+      margin-bottom: 14px;
+    }
+
+    .nepali-translation {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.18rem, 3vw, 1.9rem);
+      color: rgba(255, 248, 238, 0.92);
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 16px rgba(4, 6, 16, 0.92);
+    }
+
+    /* Scene F: Final New Year Reveal */
+    #text-scene-f {
+      top: clamp(7%, 10vh, 14%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1.2vh, 14px);
+    }
+
+    .ny-line {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ny-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ny-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.75rem, 5.2vw, 3.45rem);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: #fff4d4;
+      text-shadow:
+        0 0 22px rgba(244, 208, 139, 0.72),
+        0 0 46px rgba(244, 208, 139, 0.32),
+        0 3px 18px rgba(4, 6, 16, 0.92);
+    }
+
+    .ny-year {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.8rem, 4.4vw, 2.9rem);
+      color: var(--rose);
+      text-shadow:
+        0 0 18px rgba(242, 182, 193, 0.65),
+        0 2px 16px rgba(4, 6, 16, 0.9);
+    }
+
+    .ny-wish {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.45vw, 1.45rem);
+      max-width: 640px;
+      color: rgba(255, 248, 238, 0.92);
+      line-height: 1.45;
+      text-shadow: 0 2px 14px rgba(4, 6, 16, 0.95);
+    }
+
+    .ny-sig {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 2vw, 1.12rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(244, 208, 139, 0.88);
+      text-shadow: 0 2px 12px rgba(4, 6, 16, 0.95);
+      margin-top: 2px;
+    }
+
+    .ny-closing {
+      font-family: 'Noto Serif Devanagari', 'Cormorant Garamond', serif;
+      font-size: clamp(0.95rem, 2.3vw, 1.32rem);
+      color: #fff6e4;
+      text-shadow: 0 0 16px rgba(244, 208, 139, 0.55), 0 2px 12px rgba(4, 6, 16, 0.95);
+      margin-top: 4px;
+    }
+
+    #replay-btn {
+      pointer-events: auto;
+      margin-top: clamp(10px, 2vh, 20px);
+      background: rgba(12, 16, 38, 0.52);
+      border: 1px solid rgba(244, 208, 139, 0.58);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(0.96rem, 2.2vw, 1.14rem);
+      letter-spacing: 0.06em;
+      padding: 11px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 20px rgba(244, 208, 139, 0.16);
+      transition: opacity 1.4s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    #replay-btn:hover {
+      border-color: rgba(244, 208, 139, 0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(244, 208, 139, 0.28);
+    }
+
+    /* Subtle top-right audio toggle */
+    #audio-toggle {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 25;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 208, 139, 0.35);
+      background: rgba(10, 16, 38, 0.42);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease, border-color 0.3s ease, transform 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #audio-toggle.active {
+      opacity: 0.85;
+      pointer-events: auto;
+    }
+
+    #audio-toggle:hover {
+      opacity: 1;
+      border-color: rgba(244, 208, 139, 0.8);
+      transform: scale(1.06);
+    }
+
+    /* Subtle bottom progress bar + hover/tap scene dots */
+    #timeline-ui {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    #timeline-ui.active {
+      opacity: 1;
+    }
+
+    .scene-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.25;
+      transition: opacity 0.4s ease;
+      pointer-events: auto;
+    }
+
+    body:hover .scene-dots,
+    .scene-dots:hover,
+    .scene-dots.touch-show {
+      opacity: 0.9;
+    }
+
+    .scene-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 248, 238, 0.38);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .scene-dot.current {
+      background: var(--gold);
+      transform: scale(1.45);
+      box-shadow: 0 0 10px rgba(244, 208, 139, 0.85);
+    }
+
+    .progress-track {
+      width: min(86vw, 420px);
+      height: 1.5px;
+      background: rgba(255, 248, 238, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(244, 208, 139, 0.65), rgba(242, 182, 193, 0.92), rgba(255, 248, 238, 0.95));
+      box-shadow: 0 0 10px rgba(244, 208, 139, 0.6);
+      border-radius: 999px;
+    }
+
+    /* WebGL Fallback */
+    #webgl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(circle at center, #1b1738 0%, #070a18 100%);
+    }
+
+    #webgl-fallback h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.6rem;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    #webgl-fallback p {
+      font-size: 1.2rem;
+      max-width: 520px;
+      line-height: 1.6;
+      color: var(--ivory);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Three.js WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+  <div id="vignette"></div>
+  <div id="cinema-veil"></div>
+
+  <!-- Intro Overlay -->
+  <div id="intro-overlay">
+    <div class="intro-spark-wrap">
+      <div class="intro-spark-ring"></div>
+      <div class="intro-spark-core"></div>
+    </div>
+    <div class="intro-dedication">For Sabuu &middot; Midnight, New Year 2027</div>
+    <button id="start-btn" type="button">Tap to Begin Our Final Moment &#9825;</button>
+  </div>
+
+  <!-- Story Typography Overlay -->
+  <div id="story-layer">
+    <!-- Scene A -->
+    <div id="text-scene-a" class="scene-text">
+      <div class="handwritten">Before this year ends, there's one last thing I want you to feel...</div>
+    </div>
+
+    <!-- Scene E -->
+    <div id="text-scene-e" class="scene-text">
+      <div class="nepali-text">म तिमीलाई धेरै धेरै माया गर्छु।</div>
+      <div class="nepali-translation">I love you so, so much.</div>
+    </div>
+
+    <!-- Scene F -->
+    <div id="text-scene-f" class="scene-text">
+      <div id="ny-1" class="ny-line ny-title">HAPPY NEW YEAR, SABUU!</div>
+      <div id="ny-2" class="ny-line ny-year">Welcome to 2027 &#10084;&#65039;</div>
+      <div id="ny-3" class="ny-line ny-wish">May this year bring you every beautiful thing your heart deserves.</div>
+      <div id="ny-4" class="ny-line ny-sig">Made with love, just for you.</div>
+      <div id="ny-5" class="ny-line ny-closing">Happy New Year, Sabuu. <span style="font-family:'Noto Serif Devanagari',serif;">म तिमीलाई धेरै धेरै माया गर्छु।</span> &#10084;&#65039;</div>
+      <button id="replay-btn" class="ny-line" type="button">Experience our little magic again &#9825;</button>
+    </div>
+  </div>
+
+  <!-- Mute / Unmute Toggle -->
+  <button id="audio-toggle" type="button" aria-label="Toggle sound">
+    <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Minimal Timeline Progress & Scene Jump Dots -->
+  <div id="timeline-ui">
+    <div class="scene-dots" id="scene-dots" aria-label="Scene navigation">
+      <button class="scene-dot current" data-time="0" title="The Reveal"></button>
+      <button class="scene-dot" data-time="11" title="The Approach"></button>
+      <button class="scene-dot" data-time="21" title="The Deep Hug"></button>
+      <button class="scene-dot" data-time="38" title="The Gentle Kiss"></button>
+      <button class="scene-dot" data-time="50" title="Love Message"></button>
+      <button class="scene-dot" data-time="64" title="New Year 2027"></button>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- WebGL Fallback -->
+  <div id="webgl-fallback">
+    <h2>Happy New Year, Sabuu</h2>
+    <p>
+      Your device doesn't support 3D WebGL rendering, so here is my message straight from the heart:<br><br>
+      <strong style="font-family:'Noto Serif Devanagari',serif; font-size:1.5rem; color:#f4d08b;">म तिमीलाई धेरै धेरै माया गर्छु।</strong><br>
+      <em>I love you so, so much.</em><br><br>
+      Welcome to 2027 &#10084;&#65039; May this year bring you every beautiful thing your heart deserves.
+    </p>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // Check WebGL availability cleanly
+    function hasWebGL() {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (!hasWebGL() || typeof THREE === 'undefined') {
+      document.getElementById('webgl-fallback').style.display = 'flex';
+      document.getElementById('intro-overlay').style.display = 'none';
+      return;
+    }
+
+    // -------------------------------------------------------------------------
+    // Math & Easing Helpers
+    // -------------------------------------------------------------------------
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (edge0, edge1, x) => {
+      const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    // -------------------------------------------------------------------------
+    // Timeline Constants (Continuous ~82 second film)
+    // -------------------------------------------------------------------------
+    const T_SCENE_A = 0;   // 0–11s:  The Reveal
+    const T_SCENE_B = 11;  // 11–21s: The Approach
+    const T_SCENE_C = 21;  // 21–38s: The Deep Hug (17s centerpiece)
+    const T_SCENE_D = 38;  // 38–50s: The Gentle Kiss
+    const T_SCENE_E = 50;  // 50–64s: The Nepali Love Message
+    const T_SCENE_F = 64;  // 64s+:   The Final New Year Reveal & Fireworks
+    const T_TOTAL   = 84;  // Progress bar full mark (scene stays alive forever after)
+
+    // -------------------------------------------------------------------------
+    // Procedural Web Audio API Cinematic Engine
+    // -------------------------------------------------------------------------
+    class CinematicAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.musicGain = null;
+        this.isMuted = false;
+        this.isStarted = false;
+        this.chordTimer = null;
+        this.chordIndex = 0;
+        this.lastChimeTime = 0;
+        // Emotional progression: Fmaj7 -> Dm9 -> Bbmaj7 -> Csus4/C
+        this.chords = [
+          [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
+          [146.83, 220.00, 261.63, 329.63, 349.23], // Dm9
+          [116.54, 174.61, 220.00, 293.66, 349.23], // Bbmaj7
+          [130.81, 196.00, 261.63, 329.63, 392.00]  // Cmaj7/add9
+        ];
+      }
+
+      start() {
+        if (this.isStarted) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        this.ctx = new AudioCtx();
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.75, this.ctx.currentTime + 2.8);
+
+        this.musicGain = this.ctx.createGain();
+        this.musicGain.gain.setValueAtTime(0.55, this.ctx.currentTime);
+        this.musicGain.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+
+        this.startMidnightBreeze();
+        this.playProgressionLoop();
+        this.isStarted = true;
+      }
+
+      toggleMute() {
+        if (!this.ctx || !this.masterGain) return this.isMuted;
+        this.isMuted = !this.isMuted;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : 0.75, now, 0.25);
+        return this.isMuted;
+      }
+
+      setMoodIntensity(level) {
+        if (!this.ctx || !this.musicGain) return;
+        const target = lerp(0.45, 0.85, clamp(level, 0, 1));
+        this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.9);
+      }
+
+      startMidnightBreeze() {
+        const bufferSize = this.ctx.sampleRate * 3;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = output[i];
+          output[i] *= 0.8;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 340;
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.045;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start();
+      }
+
+      playPianoNote(freq, startTime, duration = 4.2, vol = 0.09) {
+        if (!this.ctx) return;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        const g1 = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+        const noteGain = this.ctx.createGain();
+
+        g1.gain.value = 1.0;
+        g2.gain.value = 0.12;
+
+        noteGain.gain.setValueAtTime(0.0001, startTime);
+        noteGain.gain.linearRampToValueAtTime(vol, startTime + 0.06);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc1.connect(g1).connect(noteGain);
+        osc2.connect(g2).connect(noteGain);
+        noteGain.connect(this.musicGain);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.1);
+        osc2.stop(startTime + duration + 0.1);
+      }
+
+      playStringPad(freqs, startTime, duration = 7.4, vol = 0.032) {
+        if (!this.ctx) return;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680, startTime);
+
+        const padGain = this.ctx.createGain();
+        padGain.gain.setValueAtTime(0.0001, startTime);
+        padGain.gain.linearRampToValueAtTime(vol, startTime + 2.1);
+        padGain.gain.linearRampToValueAtTime(vol * 0.8, startTime + duration - 2.0);
+        padGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        filter.connect(padGain).connect(this.musicGain);
+
+        freqs.slice(0, 3).forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f * (idx === 0 ? 0.5 : 1.0), startTime);
+          osc.detune.value = (idx - 1) * 4;
+          osc.connect(filter);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.1);
+        });
+      }
+
+      playSparkleChime(vol = 0.035) {
+        if (!this.ctx || this.isMuted) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastChimeTime < 0.7) return;
+        this.lastChimeTime = now;
+        const chimeNotes = [1046.5, 1174.66, 1318.51, 1396.91, 1567.98, 1760.0];
+        const f = chimeNotes[Math.floor(Math.random() * chimeNotes.length)];
+        this.playPianoNote(f, now, 2.6, vol);
+      }
+
+      playFireworkPop() {
+        if (!this.ctx || this.isMuted) return;
+        const now = this.ctx.currentTime;
+        // Soft, distant muffled bloom
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(95 + Math.random() * 35, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.45);
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.085, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+        osc.connect(g).connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.6);
+
+        // Delicate high shimmer
+        this.playPianoNote(1318.51 + Math.random() * 440, now + 0.08, 1.8, 0.014);
+      }
+
+      playProgressionLoop() {
+        const trigger = () => {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + 0.05;
+          const chord = this.chords[this.chordIndex % this.chords.length];
+          this.chordIndex++;
+
+          this.playStringPad(chord, now, 7.6, 0.032);
+          // Gentle arpeggiated piano notes
+          chord.forEach((f, idx) => {
+            this.playPianoNote(f, now + idx * 0.72, 4.6, idx === 0 ? 0.085 : 0.06);
+          });
+          // Delicate upper reply note
+          this.playPianoNote(chord[chord.length - 1] * 2, now + 4.4, 3.6, 0.03);
+        };
+        trigger();
+        this.chordTimer = setInterval(trigger, 6800);
+      }
+    }
+
+    const audio = new CinematicAudio();
+
+    // -------------------------------------------------------------------------
+    // Scene, Camera & Renderer Setup
+    // -------------------------------------------------------------------------
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b1e);
+    scene.fog = new THREE.FogExp2(0x0c112a, 0.024);
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 2.3, 14.5);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    // -------------------------------------------------------------------------
+    // Soft Procedural Glow Texture (no external URLs)
+    // -------------------------------------------------------------------------
+    function createGlowTexture(inner = 'rgba(255,248,220,1)', mid = 'rgba(244,208,139,0.45)', outer = 'rgba(244,208,139,0)') {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+      grad.addColorStop(0, inner);
+      grad.addColorStop(0.32, mid);
+      grad.addColorStop(1, outer);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createHeartTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 128, 128);
+      g.save();
+      g.translate(64, 68);
+      g.beginPath();
+      g.moveTo(0, 26);
+      g.bezierCurveTo(-48, -6, -42, -46, -16, -46);
+      g.bezierCurveTo(-2, -46, 0, -32, 0, -28);
+      g.bezierCurveTo(0, -32, 2, -46, 16, -46);
+      g.bezierCurveTo(42, -46, 48, -6, 0, 26);
+      g.closePath();
+      g.shadowColor = 'rgba(242,182,193,0.95)';
+      g.shadowBlur = 18;
+      g.fillStyle = 'rgba(255,220,226,0.95)';
+      g.fill();
+      g.restore();
+      return new THREE.CanvasTexture(c);
+    }
+
+    const goldGlowTex = createGlowTexture();
+    const roseGlowTex = createGlowTexture('rgba(255,235,238,1)', 'rgba(242,182,193,0.5)', 'rgba(242,182,193,0)');
+    const moonGlowTex = createGlowTexture('rgba(255,250,235,0.95)', 'rgba(218,224,255,0.32)', 'rgba(10,16,38,0)');
+    const heartTex = createHeartTexture();
+
+    // -------------------------------------------------------------------------
+    // Sky Dome (Midnight Blue -> Deep Lavender -> Horizon Glow)
+    // -------------------------------------------------------------------------
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 32;
+    skyCanvas.height = 512;
+    const sCtx = skyCanvas.getContext('2d');
+    const skyGrad = sCtx.createLinearGradient(0, 0, 0, 512);
+    skyGrad.addColorStop(0.0, '#040714');
+    skyGrad.addColorStop(0.32, '#0a1026');
+    skyGrad.addColorStop(0.56, '#1e193d');
+    skyGrad.addColorStop(0.75, '#2a1f4a');
+    skyGrad.addColorStop(0.88, '#171530');
+    skyGrad.addColorStop(1.0, '#080b1c');
+    sCtx.fillStyle = skyGrad;
+    sCtx.fillRect(0, 0, 32, 512);
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(120, 32, 24),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+    );
+    scene.add(skyDome);
+
+    // -------------------------------------------------------------------------
+    // Twinkling Stars
+    // -------------------------------------------------------------------------
+    const starCount = isMobile ? 900 : 1800;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    const starPhases = new Float32Array(starCount);
+    const palette = [new THREE.Color(0xfff8ee), new THREE.Color(0xf4d08b), new THREE.Color(0xdbe4ff), new THREE.Color(0xf2b6c1)];
+
+    for (let i = 0; i < starCount; i++) {
+      const r = 68 + Math.random() * 44;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * (Math.PI * 0.46);
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi) + 4;
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      starColors[i * 3] = c.r;
+      starColors[i * 3 + 1] = c.g;
+      starColors[i * 3 + 2] = c.b;
+      starPhases[i] = Math.random() * Math.PI * 2;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: isMobile ? 0.55 : 0.45,
+      map: goldGlowTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // -------------------------------------------------------------------------
+    // Glowing Full Moon + Volumetric Halo
+    // -------------------------------------------------------------------------
+    const moonGroup = new THREE.Group();
+    moonGroup.position.set(0, 14.5, -52);
+
+    const moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(4.2, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfff7e6, fog: false })
+    );
+    moonGroup.add(moonMesh);
+
+    const moonHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: moonGlowTex,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      })
+    );
+    moonHalo.scale.set(24, 24, 1);
+    moonGroup.add(moonHalo);
+    scene.add(moonGroup);
+
+    // Gently drifting soft translucent clouds
+    const cloudGroup = new THREE.Group();
+    const cloudTex = createGlowTexture('rgba(165,155,210,0.16)', 'rgba(92,80,145,0.08)', 'rgba(10,16,38,0)');
+    for (let i = 0; i < 10; i++) {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.55, depthWrite: false, fog: false })
+      );
+      sp.position.set((Math.random() - 0.5) * 80, 9 + Math.random() * 14, -38 - Math.random() * 24);
+      sp.scale.set(20 + Math.random() * 18, 6 + Math.random() * 4, 1);
+      sp.userData = { speed: 0.14 + Math.random() * 0.18, baseX: sp.position.x };
+      cloudGroup.add(sp);
+    }
+    scene.add(cloudGroup);
+
+    // -------------------------------------------------------------------------
+    // Lighting (Cool Moonlit Rim + Warm Champagne Fill + Golden Lantern Glow)
+    // -------------------------------------------------------------------------
+    const ambientLight = new THREE.AmbientLight(0x3a3560, 0.72);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0x9fb2ff, 0x261d3a, 0.55);
+    scene.add(hemiLight);
+
+    const moonLight = new THREE.DirectionalLight(0xd9e4ff, 1.35);
+    moonLight.position.set(0, 18, -22);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    moonLight.shadow.camera.near = 2;
+    moonLight.shadow.camera.far = 55;
+    const d = 10;
+    moonLight.shadow.camera.left = -d;
+    moonLight.shadow.camera.right = d;
+    moonLight.shadow.camera.top = d;
+    moonLight.shadow.camera.bottom = -d;
+    scene.add(moonLight);
+
+    // Warm key light illuminating the couple's faces and embrace
+    const warmKeyLight = new THREE.PointLight(0xf4d08b, 2.2, 22, 1.5);
+    warmKeyLight.position.set(2.4, 3.2, 4.2);
+    scene.add(warmKeyLight);
+
+    const roseFillLight = new THREE.PointLight(0xf2b6c1, 1.15, 16, 1.6);
+    roseFillLight.position.set(-2.6, 2.4, 2.8);
+    scene.add(roseFillLight);
+
+    // Kiss peak bloom light behind the couple
+    const kissBloomLight = new THREE.PointLight(0xffe6ad, 0.0, 14, 1.4);
+    kissBloomLight.position.set(0, 1.75, -0.35);
+    scene.add(kissBloomLight);
+
+    const kissBloomSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: goldGlowTex,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    kissBloomSprite.position.set(0, 1.65, -0.5);
+    kissBloomSprite.scale.set(4.5, 4.5, 1);
+    scene.add(kissBloomSprite);
+
+    // Reveal opening golden orb (Scene A)
+    const revealOrb = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: goldGlowTex,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    revealOrb.position.set(0, 1.55, 8.5);
+    scene.add(revealOrb);
+
+    // -------------------------------------------------------------------------
+    // Midnight Garden Ground, Reflective Pond & Curved Stone Path
+    // -------------------------------------------------------------------------
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x11172d,
+      roughness: 0.92,
+      metalness: 0.05
+    });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(64, 64), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Reflective moonlit pond behind the couple
+    const pondMat = new THREE.MeshStandardMaterial({
+      color: 0x0d1a38,
+      emissive: 0x132044,
+      emissiveIntensity: 0.45,
+      roughness: 0.12,
+      metalness: 0.88
+    });
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(6.8, 48), pondMat);
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(0, 0.015, -8.8);
+    scene.add(pond);
+
+    // Subtle shimmering moon reflection on pond
+    const reflectionSprite = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 6.2),
+      new THREE.MeshBasicMaterial({
+        map: moonGlowTex,
+        transparent: true,
+        opacity: 0.36,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    reflectionSprite.rotation.x = -Math.PI / 2;
+    reflectionSprite.position.set(0, 0.03, -8.8);
+    scene.add(reflectionSprite);
+
+    // Curved stepping stones leading to the couple's clearing
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x2d2c42, roughness: 0.78, metalness: 0.12 });
+    const stoneCoords = [
+      [0, 0], [-0.4, 1.3], [0.25, 2.5], [-0.35, 3.8], [0.3, 5.1], [-0.15, 6.4], [0.3, 7.8], [-0.1, 9.2]
+    ];
+    stoneCoords.forEach(([x, z], idx) => {
+      const stone = new THREE.Mesh(new THREE.CylinderGeometry(idx === 0 ? 1.85 : 0.48, idx === 0 ? 1.95 : 0.54, 0.05, 20), stoneMat);
+      stone.position.set(x, 0.025, z);
+      stone.scale.set(1, 1, idx === 0 ? 1 : 0.72);
+      stone.receiveShadow = true;
+      scene.add(stone);
+    });
+
+    // Blooming Lotuses floating on the pond
+    function createLotus(x, z, scale = 1, color = 0xf2b6c1) {
+      const g = new THREE.Group();
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45 * scale, 0.45 * scale, 0.03, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1c3d35, roughness: 0.7 })
+      );
+      g.add(pad);
+
+      const petalMat = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.28,
+        roughness: 0.45
+      });
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const p = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.34 * scale, 6), petalMat);
+        p.position.set(Math.cos(a) * 0.16 * scale, 0.12 * scale, Math.sin(a) * 0.16 * scale);
+        p.rotation.z = Math.cos(a) * -0.7;
+        p.rotation.x = Math.sin(a) * 0.7;
+        g.add(p);
+      }
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08 * scale, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffe8a3 })
+      );
+      core.position.y = 0.12 * scale;
+      g.add(core);
+      g.position.set(x, 0.04, z);
+      scene.add(g);
+    }
+    createLotus(-2.2, -6.5, 1.15, 0xf6c2cc);
+    createLotus(2.6, -7.2, 1.0, 0xfff0df);
+    createLotus(-0.8, -9.2, 1.25, 0xf2b6c1);
+    createLotus(1.4, -10.5, 0.95, 0xf4d08b);
+    createLotus(-3.5, -8.8, 0.9, 0xfff2e6);
+
+    // Lush Garden Roses & Delicate Flowers surrounding the clearing
+    const flowerColors = [0xf2b6c1, 0xfff0dc, 0xf4d08b, 0xd8b4f8, 0xe88ca5];
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x193129, roughness: 0.85 });
+    for (let i = 0; i < (isMobile ? 48 : 78); i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 2.6 + Math.random() * 9.5;
+      const fx = Math.cos(angle) * dist;
+      const fz = Math.sin(angle) * dist;
+      // Keep the pond & front path clear
+      if (fz < -3.2 && Math.hypot(fx, fz + 8.8) < 6.4) continue;
+      if (Math.abs(fx) < 1.15 && fz > 0.5 && fz < 9.5) continue;
+
+      const fGroup = new THREE.Group();
+      const h = 0.28 + Math.random() * 0.42;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, h, 6), stemMat);
+      stem.position.y = h / 2;
+      fGroup.add(stem);
+
+      const fc = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+      const bloom = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.11 + Math.random() * 0.09, 1),
+        new THREE.MeshStandardMaterial({ color: fc, emissive: fc, emissiveIntensity: 0.2, roughness: 0.55 })
+      );
+      bloom.position.y = h;
+      bloom.scale.set(1.15, 0.72, 1.15);
+      fGroup.add(bloom);
+
+      fGroup.position.set(fx, 0, fz);
+      scene.add(fGroup);
+    }
+
+    // Soft Golden Garden Lanterns along the path & framing the couple
+    const lanterns = [];
+    const lanternPositions = [
+      [-2.8, 1.2], [2.8, 1.2],
+      [-2.4, 4.2], [2.4, 4.2],
+      [-3.9, -2.5], [3.9, -2.5]
+    ];
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x201d2e, roughness: 0.5, metalness: 0.65 });
+    lanternPositions.forEach(([x, z], idx) => {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 1.85, 8), poleMat);
+      pole.position.y = 0.925;
+      g.add(pole);
+
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffe8b0 })
+      );
+      bulb.position.y = 1.92;
+      g.add(bulb);
+
+      const halo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: goldGlowTex,
+          transparent: true,
+          opacity: 0.65,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      halo.position.y = 1.92;
+      halo.scale.set(1.85, 1.85, 1);
+      g.add(halo);
+
+      let pt = null;
+      if (idx < 2) {
+        pt = new THREE.PointLight(0xf4d08b, 1.0, 9, 1.7);
+        pt.position.y = 1.92;
+        g.add(pt);
+      }
+
+      g.position.set(x, 0, z);
+      scene.add(g);
+      lanterns.push({ halo, pt, baseOpacity: 0.65, phase: Math.random() * Math.PI * 2 });
+    });
+
+    // -------------------------------------------------------------------------
+    // Stylized, Articulated 3D Human Character Builder (NO external URLs)
+    // Hierarchy: root -> pelvis -> torso -> neck -> head
+    //            torso -> leftShoulder -> leftUpperArm -> leftElbow -> leftForearm -> leftHand
+    //            torso -> rightShoulder -> rightUpperArm -> rightElbow -> rightForearm -> rightHand
+    //            pelvis -> leftHip -> leftUpperLeg -> leftKnee -> leftLowerLeg
+    //            pelvis -> rightHip -> rightUpperLeg -> rightKnee -> rightLowerLeg
+    // -------------------------------------------------------------------------
+    function buildCharacter(opts) {
+      const {
+        heightScale = 1.0,
+        skinColor = 0xe8bfa0,
+        hairColor = 0x1c1412,
+        outfitPrimary = 0x162040,
+        outfitAccent = 0xf4d08b,
+        isDress = false
+      } = opts;
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.56, metalness: 0.04 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.62, metalness: 0.12 });
+      const outfitMat = new THREE.MeshStandardMaterial({ color: outfitPrimary, roughness: 0.62, metalness: 0.14 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: outfitAccent, roughness: 0.42, metalness: 0.38 });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x191215 });
+
+      const root = new THREE.Group();
+      root.scale.setScalar(heightScale);
+
+      const pelvis = new THREE.Group();
+      pelvis.position.set(0, 0.92, 0);
+      root.add(pelvis);
+
+      // Torso (tapered, elegant proportions)
+      const torso = new THREE.Group();
+      pelvis.add(torso);
+
+      const lowerTorso = new THREE.Mesh(new THREE.CylinderGeometry(isDress ? 0.125 : 0.145, isDress ? 0.15 : 0.135, 0.24, 16), outfitMat);
+      lowerTorso.position.y = 0.12;
+      lowerTorso.castShadow = true;
+      torso.add(lowerTorso);
+
+      const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(isDress ? 0.165 : 0.195, isDress ? 0.125 : 0.145, 0.32, 16), outfitMat);
+      upperTorso.position.y = 0.38;
+      upperTorso.castShadow = true;
+      torso.add(upperTorso);
+
+      // Subtle champagne gold / rose waist ribbon or belt accent
+      const waistBelt = new THREE.Mesh(new THREE.CylinderGeometry(isDress ? 0.132 : 0.144, isDress ? 0.132 : 0.144, 0.045, 16), accentMat);
+      waistBelt.position.y = 0.21;
+      torso.add(waistBelt);
+
+      // Flowing evening gown skirt for Character B (Sabuu)
+      if (isDress) {
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.34, 0.88, 22), outfitMat);
+        skirt.position.y = -0.39;
+        skirt.castShadow = true;
+        pelvis.add(skirt);
+
+        const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 28), accentMat);
+        skirtTrim.rotation.x = Math.PI / 2;
+        skirtTrim.position.y = -0.82;
+        pelvis.add(skirtTrim);
+      }
+
+      // Neck & Head
+      const neck = new THREE.Group();
+      neck.position.set(0, 0.56, 0);
+      torso.add(neck);
+
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.12, 12), skinMat);
+      neckMesh.position.y = 0.05;
+      neck.add(neckMesh);
+
+      const head = new THREE.Group();
+      head.position.set(0, 0.11, 0);
+      neck.add(head);
+
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 22, 20), skinMat);
+      skull.scale.set(0.92, 1.06, 0.96);
+      skull.position.y = 0.13;
+      skull.castShadow = true;
+      head.add(skull);
+
+      // Expressive subtle eyes (scale Y closes gently during hug/kiss)
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), eyeMat);
+      leftEye.position.set(-0.05, 0.14, 0.136);
+      leftEye.scale.set(1, 0.82, 0.5);
+      head.add(leftEye);
+
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), eyeMat);
+      rightEye.position.set(0.05, 0.14, 0.136);
+      rightEye.scale.set(1, 0.82, 0.5);
+      head.add(rightEye);
+
+      // Stylized Layered Hair
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.166, 20, 16), hairMat);
+      hairCap.position.set(0, 0.165, -0.018);
+      hairCap.scale.set(0.96, 1.02, 1.0);
+      head.add(hairCap);
+
+      if (isDress) {
+        // Long softly layered hair draping past shoulders
+        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.185, 0.42, 16), hairMat);
+        backHair.position.set(0, 0.01, -0.095);
+        backHair.scale.set(1.0, 1.0, 0.65);
+        head.add(backHair);
+        // Delicate golden hairpin glow
+        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), accentMat);
+        pin.position.set(0.11, 0.21, -0.06);
+        head.add(pin);
+      } else {
+        // Groomed modern hair volume
+        const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), hairMat);
+        topHair.position.set(0, 0.25, 0.045);
+        topHair.scale.set(1.05, 0.55, 0.92);
+        head.add(topHair);
+      }
+
+      // Articulated Arms
+      function createArm(side) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * (isDress ? 0.19 : 0.225), 0.5, 0);
+        torso.add(shoulder);
+
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), outfitMat);
+        shoulder.add(cap);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.039, 0.27, 12), isDress ? skinMat : outfitMat);
+        upperArm.position.y = -0.135;
+        upperArm.castShadow = true;
+        shoulder.add(upperArm);
+
+        const elbow = new THREE.Group();
+        elbow.position.set(0, -0.27, 0);
+        shoulder.add(elbow);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.25, 12), isDress ? skinMat : outfitMat);
+        forearm.position.y = -0.125;
+        elbow.add(forearm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), skinMat);
+        hand.position.set(0, -0.26, 0.01);
+        hand.scale.set(0.85, 1.15, 0.65);
+        elbow.add(hand);
+
+        return { shoulder, elbow, hand };
+      }
+
+      const leftArm = createArm(-1);
+      const rightArm = createArm(1);
+
+      // Articulated Legs
+      function createLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.085, 0, 0);
+        pelvis.add(hip);
+
+        const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.054, 0.44, 12), outfitMat);
+        upperLeg.position.y = -0.22;
+        if (!isDress) hip.add(upperLeg);
+
+        const knee = new THREE.Group();
+        knee.position.set(0, -0.44, 0);
+        hip.add(knee);
+
+        const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.038, 0.44, 12), outfitMat);
+        lowerLeg.position.y = -0.22;
+        if (!isDress) knee.add(lowerLeg);
+
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.05, 0.16), accentMat);
+        shoe.position.set(0, -0.45, 0.035);
+        if (!isDress) knee.add(shoe);
+
+        return { hip, knee };
+      }
+
+      const leftLeg = createLeg(-1);
+      const rightLeg = createLeg(1);
+
+      return {
+        root, pelvis, torso, neck, head,
+        leftEye, rightEye,
+        leftArm, rightArm,
+        leftLeg, rightLeg
+      };
+    }
+
+    // Character A (User): Midnight navy tailored suit with champagne gold accents
+    const charA = buildCharacter({
+      heightScale: 1.03,
+      skinColor: 0xe3b695,
+      hairColor: 0x181312,
+      outfitPrimary: 0x162246,
+      outfitAccent: 0xf4d08b,
+      isDress: false
+    });
+    // Character B (Sabuu): Elegant soft ivory/champagne & blush rose evening gown
+    const charB = buildCharacter({
+      heightScale: 0.96,
+      skinColor: 0xecc4a5,
+      hairColor: 0x1b1210,
+      outfitPrimary: 0xf0c2cb,
+      outfitAccent: 0xffe9b5,
+      isDress: true
+    });
+
+    scene.add(charA.root);
+    scene.add(charB.root);
+
+    // -------------------------------------------------------------------------
+    // Particles: Fireflies, Spiral Hug Gold Dust, Drifting Petals & Kiss Hearts
+    // -------------------------------------------------------------------------
+    // 1. Floating Fireflies
+    const fireflyCount = isMobile ? 60 : 120;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(fireflyCount * 3);
+    const ffData = [];
+    for (let i = 0; i < fireflyCount; i++) {
+      const x = (Math.random() - 0.5) * 18;
+      const y = 0.4 + Math.random() * 4.5;
+      const z = (Math.random() - 0.5) * 18;
+      ffPos[i * 3] = x; ffPos[i * 3 + 1] = y; ffPos[i * 3 + 2] = z;
+      ffData.push({ bx: x, by: y, bz: z, phase: Math.random() * Math.PI * 2, speed: 0.3 + Math.random() * 0.5 });
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({
+      size: 0.28,
+      map: goldGlowTex,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    scene.add(fireflies);
+
+    // 2. Spiral Golden Hug Particles (rise gently around the embracing couple)
+    const hugParticleCount = isMobile ? 45 : 85;
+    const hpGeo = new THREE.BufferGeometry();
+    const hpPos = new Float32Array(hugParticleCount * 3);
+    const hpData = [];
+    for (let i = 0; i < hugParticleCount; i++) {
+      hpData.push({
+        angle: Math.random() * Math.PI * 2,
+        radius: 0.65 + Math.random() * 0.95,
+        height: Math.random() * 2.8,
+        speed: 0.35 + Math.random() * 0.4
+      });
+    }
+    hpGeo.setAttribute('position', new THREE.BufferAttribute(hpPos, 3));
+    const hugParticles = new THREE.Points(hpGeo, new THREE.PointsMaterial({
+      size: 0.26,
+      map: goldGlowTex,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    scene.add(hugParticles);
+
+    // 3. Drifting Rose & Ivory Petals
+    const petalCount = isMobile ? 28 : 54;
+    const petals = [];
+    const petalGeo = new THREE.PlaneGeometry(0.11, 0.08);
+    for (let i = 0; i < petalCount; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xf2b6c1 : 0xfff0df,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.72
+      });
+      const mesh = new THREE.Mesh(petalGeo, mat);
+      mesh.position.set((Math.random() - 0.5) * 14, Math.random() * 6, (Math.random() - 0.5) * 12 + 1);
+      mesh.userData = {
+        vx: -0.18 - Math.random() * 0.16,
+        vy: -0.22 - Math.random() * 0.18,
+        rotX: Math.random() * 2,
+        rotY: Math.random() * 2,
+        phase: Math.random() * Math.PI * 2
+      };
+      scene.add(mesh);
+      petals.push(mesh);
+    }
+
+    // 4. Kiss Glowing Floating Hearts
+    const hearts = [];
+    for (let i = 0; i < 16; i++) {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: i % 2 === 0 ? heartTex : roseGlowTex,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      const s = 0.2 + Math.random() * 0.22;
+      sp.scale.set(s, s, 1);
+      sp.userData = {
+        offsetX: (Math.random() - 0.5) * 1.9,
+        speed: 0.45 + Math.random() * 0.35,
+        phase: Math.random() * Math.PI * 2
+      };
+      scene.add(sp);
+      hearts.push(sp);
+    }
+
+    // -------------------------------------------------------------------------
+    // Elegant 3D Particle Fireworks System (Scene F)
+    // -------------------------------------------------------------------------
+    const fireworks = [];
+    let lastFireworkSpawn = 0;
+    const fwColors = [0xf4d08b, 0xfff4dc, 0xf2b6c1, 0xffd6a5];
+
+    function spawnFirework() {
+      const count = isMobile ? 55 : 95;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const vel = [];
+      const cx = (Math.random() - 0.5) * 26;
+      const cy = 9.5 + Math.random() * 7.5;
+      const cz = -28 - Math.random() * 14;
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = cx;
+        pos[i * 3 + 1] = cy;
+        pos[i * 3 + 2] = cz;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const speed = 2.2 + Math.random() * 2.8;
+        vel.push(new THREE.Vector3(
+          Math.sin(phi) * Math.cos(theta) * speed,
+          Math.cos(phi) * speed,
+          Math.sin(phi) * Math.sin(theta) * speed
+        ));
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        size: isMobile ? 0.65 : 0.52,
+        map: goldGlowTex,
+        color,
+        transparent: true,
+        opacity: 1,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      });
+      const pts = new THREE.Points(geo, mat);
+      scene.add(pts);
+      fireworks.push({ pts, vel, age: 0, maxAge: 3.1 + Math.random() * 1.1 });
+      audio.playFireworkPop();
+    }
+
+    function updateFireworks(dt, active) {
+      if (active) {
+        lastFireworkSpawn += dt;
+        if (lastFireworkSpawn > (isMobile ? 2.1 : 1.55)) {
+          lastFireworkSpawn = 0;
+          spawnFirework();
+        }
+      }
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.age += dt;
+        const pos = fw.pts.geometry.attributes.position.array;
+        for (let j = 0; j < fw.vel.length; j++) {
+          fw.vel[j].y -= 1.6 * dt; // soft gravity
+          fw.vel[j].multiplyScalar(0.985);
+          pos[j * 3] += fw.vel[j].x * dt;
+          pos[j * 3 + 1] += fw.vel[j].y * dt;
+          pos[j * 3 + 2] += fw.vel[j].z * dt;
+        }
+        fw.pts.geometry.attributes.position.needsUpdate = true;
+        fw.pts.material.opacity = clamp(1 - fw.age / fw.maxAge, 0, 1);
+        if (fw.age >= fw.maxAge) {
+          scene.remove(fw.pts);
+          fw.pts.geometry.dispose();
+          fw.pts.material.dispose();
+          fireworks.splice(i, 1);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // UI Elements & State
+    // -------------------------------------------------------------------------
+    const introOverlay = document.getElementById('intro-overlay');
+    const startBtn = document.getElementById('start-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const audioToggle = document.getElementById('audio-toggle');
+    const iconOn = document.getElementById('icon-sound-on');
+    const iconOff = document.getElementById('icon-sound-off');
+    const timelineUI = document.getElementById('timeline-ui');
+    const progressFill = document.getElementById('progress-fill');
+    const sceneDots = Array.from(document.querySelectorAll('.scene-dot'));
+    const cinemaVeil = document.getElementById('cinema-veil');
+
+    const textA = document.getElementById('text-scene-a');
+    const textE = document.getElementById('text-scene-e');
+    const textF = document.getElementById('text-scene-f');
+    const nyLines = [
+      document.getElementById('ny-1'),
+      document.getElementById('ny-2'),
+      document.getElementById('ny-3'),
+      document.getElementById('ny-4'),
+      document.getElementById('ny-5'),
+      replayBtn
+    ];
+
+    let started = false;
+    let t = 0; // continuous timeline clock in seconds
+    let clock = new THREE.Clock();
+
+    function beginExperience() {
+      if (started) return;
+      started = true;
+      t = 0;
+      audio.start();
+      introOverlay.classList.add('hidden');
+      audioToggle.classList.add('active');
+      timelineUI.classList.add('active');
+    }
+
+    startBtn.addEventListener('click', beginExperience);
+
+    replayBtn.addEventListener('click', () => {
+      t = 0;
+      lastFireworkSpawn = 0;
+      textE.classList.remove('visible');
+      textF.classList.remove('visible');
+      nyLines.forEach(el => el.classList.remove('visible'));
+    });
+
+    audioToggle.addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      iconOn.style.display = muted ? 'none' : 'block';
+      iconOff.style.display = muted ? 'block' : 'none';
+    });
+
+    sceneDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        t = parseFloat(dot.getAttribute('data-time')) || 0;
+        if (t >= T_SCENE_F) lastFireworkSpawn = 2.0;
+      });
+    });
+
+    // Touch tap briefly reveals scene jump dots on mobile
+    let dotHideTimer = null;
+    window.addEventListener('touchstart', () => {
+      if (!started) return;
+      const dotsEl = document.getElementById('scene-dots');
+      dotsEl.classList.add('touch-show');
+      clearTimeout(dotHideTimer);
+      dotHideTimer = setTimeout(() => dotsEl.classList.remove('touch-show'), 3200);
+    }, { passive: true });
+
+    // -------------------------------------------------------------------------
+    // Articulated Character Animation & Continuous Camera Choreography
+    // -------------------------------------------------------------------------
+    const camPos = new THREE.Vector3();
+    const camTarget = new THREE.Vector3();
+
+    function updateStory(timeSec, dt) {
+      // Smooth global breathing rhythm
+      const breath = Math.sin(timeSec * 1.45) * 0.5 + 0.5;
+      charA.torso.scale.set(1 + breath * 0.018, 1 + breath * 0.012, 1 + breath * 0.022);
+      charB.torso.scale.set(1 + breath * 0.016, 1 + breath * 0.01, 1 + breath * 0.02);
+
+      // Compute continuous blend weights
+      const revealP   = smoothstep(0, 11, timeSec);
+      const turnP     = easeInOutSine(smoothstep(10.5, 13.5, timeSec));
+      const walkP     = easeInOutCubic(smoothstep(12.2, 20.8, timeSec));
+      const hugInP    = easeInOutCubic(smoothstep(20.6, 23.6, timeSec));
+      const hugOutP   = easeInOutCubic(smoothstep(37.2, 40.0, timeSec));
+      const hugWeight = hugInP * (1 - hugOutP);
+
+      const kissInP   = easeInOutCubic(smoothstep(40.0, 42.8, timeSec));
+      const kissPeakP = Math.sin(smoothstep(41.8, 45.6, timeSec) * Math.PI);
+      const kissBackP = easeInOutCubic(smoothstep(45.8, 48.8, timeSec));
+      const finalHugW = clamp(hugWeight + kissBackP, 0, 1);
+
+      // Positions: start apart (x = ±1.65), walk to embrace (x = ±0.23)
+      // During kiss peak, separate slightly to x = ±0.34 then return
+      const sep = lerp(1.65, 0.23, walkP) + kissInP * (1 - kissBackP) * 0.11;
+      const rock = Math.sin(timeSec * 0.95) * 0.045 * finalHugW;
+      charA.root.position.set(-sep + rock * 0.35, 0, 0);
+      charB.root.position.set(sep + rock * 0.35, 0, 0);
+
+      // Subtle walking bob
+      const walkingNow = smoothstep(12.2, 13.2, timeSec) * (1 - smoothstep(19.8, 21.0, timeSec));
+      const bob = Math.abs(Math.sin(timeSec * 5.2)) * 0.032 * walkingNow;
+      charA.pelvis.position.y = 0.92 + bob;
+      charB.pelvis.position.y = 0.92 + bob;
+
+      // Turn toward each other smoothly
+      charA.root.rotation.y = lerp(0.18, Math.PI / 2, turnP);
+      charB.root.rotation.y = lerp(-0.18, -Math.PI / 2, turnP);
+
+      // Gentle rocking torso sway during the deep hug
+      charA.torso.rotation.z = rock;
+      charB.torso.rotation.z = rock;
+
+      // Leg stride animation during Scene B
+      const stride = Math.sin(timeSec * 5.2) * 0.32 * walkingNow;
+      charA.leftLeg.hip.rotation.x = stride;
+      charA.rightLeg.hip.rotation.x = -stride;
+      charA.leftLeg.knee.rotation.x = Math.max(0, -stride * 0.5);
+      charA.rightLeg.knee.rotation.x = Math.max(0, stride * 0.5);
+
+      // Arm Articulation:
+      // Idle -> Walk counter-swing -> Deep Hug wrap around back -> Soft Kiss hold
+      const armWalk = -stride * 0.65;
+      const hugLift = finalHugW;
+      const kissHold = kissInP * (1 - kissBackP);
+
+      // Character A Arms
+      charA.leftArm.shoulder.rotation.set(
+        lerp(armWalk, -1.08, hugLift) - kissHold * 0.65,
+        lerp(0, 0.42, hugLift),
+        lerp(-0.08, 0.12, hugLift)
+      );
+      charA.leftArm.elbow.rotation.set(lerp(0, -0.95, hugLift) - kissHold * 0.55, 0, lerp(0, 0.38, hugLift));
+
+      charA.rightArm.shoulder.rotation.set(
+        lerp(-armWalk, -1.05, hugLift) - kissHold * 0.6,
+        lerp(0, -0.46, hugLift),
+        lerp(0.08, -0.14, hugLift)
+      );
+      charA.rightArm.elbow.rotation.set(lerp(0, -1.02, hugLift) - kissHold * 0.5, 0, lerp(0, -0.36, hugLift));
+
+      // Character B Arms (gracefully draped over shoulders/back during embrace)
+      charB.leftArm.shoulder.rotation.set(
+        lerp(armWalk, -1.24, hugLift) - kissHold * 0.58,
+        lerp(0, 0.4, hugLift),
+        lerp(-0.08, 0.16, hugLift)
+      );
+      charB.leftArm.elbow.rotation.set(lerp(0, -0.92, hugLift) - kissHold * 0.52, 0, lerp(0, 0.34, hugLift));
+
+      charB.rightArm.shoulder.rotation.set(
+        lerp(-armWalk, -1.28, hugLift) - kissHold * 0.62,
+        lerp(0, -0.44, hugLift),
+        lerp(0.08, -0.16, hugLift)
+      );
+      charB.rightArm.elbow.rotation.set(lerp(0, -0.96, hugLift) - kissHold * 0.54, 0, lerp(0, -0.32, hugLift));
+
+      // Head / Neck tilts for deep hug & gentle kiss
+      const kissLean = smoothstep(42.2, 43.9, timeSec) * (1 - smoothstep(45.1, 46.8, timeSec));
+      charA.torso.rotation.x = kissLean * 0.08 + hugWeight * 0.04;
+      charB.torso.rotation.x = kissLean * 0.08 + hugWeight * 0.04;
+
+      charA.head.rotation.set(
+        kissLean * -0.06 + finalHugW * 0.08,
+        finalHugW * -0.24,
+        finalHugW * 0.12 + kissLean * 0.11
+      );
+      charB.head.rotation.set(
+        kissLean * -0.1 + finalHugW * 0.06,
+        finalHugW * 0.24,
+        finalHugW * -0.14 + kissLean * -0.11
+      );
+
+      // Softly close eyes during hug & kiss
+      const eyeOpen = lerp(0.82, 0.12, clamp(finalHugW * 0.85 + kissLean, 0, 1));
+      charA.leftEye.scale.y = eyeOpen; charA.rightEye.scale.y = eyeOpen;
+      charB.leftEye.scale.y = eyeOpen; charB.rightEye.scale.y = eyeOpen;
+
+      // Scene A expanding golden reveal orb
+      const orbP = smoothstep(0, 4.2, timeSec);
+      revealOrb.material.opacity = timeSec < 4.5 ? Math.sin(orbP * Math.PI) * 0.92 : 0;
+      const orbScale = lerp(0.6, 12.0, orbP);
+      revealOrb.scale.set(orbScale, orbScale, 1);
+
+      // Golden spiral particles during the hug & kiss
+      hugParticles.material.opacity = lerp(0, 0.88, finalHugW);
+      const hpArr = hugParticles.geometry.attributes.position.array;
+      for (let i = 0; i < hugParticleCount; i++) {
+        const d = hpData[i];
+        const a = d.angle + timeSec * d.speed * 0.85;
+        const h = (d.height + timeSec * 0.28) % 2.9;
+        hpArr[i * 3] = Math.cos(a) * d.radius;
+        hpArr[i * 3 + 1] = 0.2 + h;
+        hpArr[i * 3 + 2] = Math.sin(a) * d.radius;
+      }
+      hugParticles.geometry.attributes.position.needsUpdate = true;
+
+      // Kiss golden bloom & gently rising hearts
+      kissBloomLight.intensity = kissPeakP * 3.8;
+      kissBloomSprite.material.opacity = kissPeakP * 0.68;
+      moonHalo.material.opacity = 0.72 + kissPeakP * 0.16;
+
+      hearts.forEach((sp, idx) => {
+        const ht = smoothstep(42.0, 49.0, timeSec);
+        const fade = ht * (1 - smoothstep(48.5, 51.0, timeSec));
+        sp.material.opacity = fade * 0.78;
+        const y = 1.2 + ((timeSec * sp.userData.speed + idx * 0.22) % 2.6);
+        sp.position.set(
+          sp.userData.offsetX + Math.sin(timeSec + sp.userData.phase) * 0.18,
+          y,
+          -0.6 - (idx % 4) * 0.25
+        );
+      });
+
+      // Mood audio swelling during hug/kiss/finale
+      audio.setMoodIntensity(clamp(smoothstep(12, 24, timeSec) * 0.7 + kissPeakP * 0.3, 0, 1));
+      if (hugWeight > 0.5 && Math.random() < dt * 0.65) audio.playSparkleChime(0.025);
+      if (kissPeakP > 0.6 && Math.random() < dt * 1.4) audio.playSparkleChime(0.038);
+
+      // Garden lanterns glow warmer during hug
+      lanterns.forEach(l => {
+        const twinkle = 0.94 + Math.sin(timeSec * 2.2 + l.phase) * 0.06;
+        l.halo.material.opacity = (l.baseOpacity + hugWeight * 0.18) * twinkle;
+        if (l.pt) l.pt.intensity = (1.0 + hugWeight * 0.45) * twinkle;
+      });
+
+      // -----------------------------------------------------------------------
+      // Smooth Eased Cinematic Camera Choreography (Zero Hard Cuts)
+      // -----------------------------------------------------------------------
+      if (timeSec < T_SCENE_B) {
+        // Scene A: Glide forward through the glowing garden
+        const p = easeInOutSine(revealP);
+        camPos.set(lerp(0.6, 0.2, p), lerp(2.6, 2.05, p), lerp(13.8, 8.6, p));
+        camTarget.set(0, 1.35, 0);
+      } else if (timeSec < T_SCENE_C) {
+        // Scene B: Slow dolly-in as they approach
+        const p = easeInOutSine(smoothstep(T_SCENE_B, T_SCENE_C, timeSec));
+        camPos.set(lerp(0.2, 0.65, p), lerp(2.05, 1.68, p), lerp(8.6, 4.9, p));
+        camTarget.set(0, 1.32, 0);
+      } else if (timeSec < T_SCENE_D) {
+        // Scene C: Medium cinematic slow arc around the deep hug
+        const p = smoothstep(T_SCENE_C, T_SCENE_D, timeSec);
+        const angle = lerp(-0.22, 0.58, easeInOutSine(p));
+        const dist = lerp(4.4, 3.65, Math.sin(p * Math.PI));
+        camPos.set(Math.sin(angle) * dist, 1.56 + Math.sin(p * Math.PI) * 0.12, Math.cos(angle) * dist);
+        camTarget.set(0, 1.34, 0);
+      } else if (timeSec < T_SCENE_E) {
+        // Scene D: Intimate close-up for the gentle kiss, then ease back
+        const p = easeInOutSine(smoothstep(T_SCENE_D, T_SCENE_E, timeSec));
+        const close = Math.sin(p * Math.PI);
+        camPos.set(lerp(1.3, 0.45, close), lerp(1.56, 1.62, close), lerp(3.4, 2.45, close));
+        camTarget.set(0, lerp(1.36, 1.48, close), 0);
+      } else if (timeSec < T_SCENE_F) {
+        // Scene E: Slow pull back keeping couple centered in lower-middle frame for Nepali text
+        const p = easeInOutCubic(smoothstep(T_SCENE_E, T_SCENE_F, timeSec));
+        camPos.set(lerp(0.8, 0.0, p), lerp(1.68, 2.35, p), lerp(4.2, 8.6, p));
+        camTarget.set(0, lerp(1.38, 1.85, p), 0);
+      } else {
+        // Scene F: Wide cinematic composition revealing garden + fireworks
+        const p = easeInOutSine(smoothstep(T_SCENE_F, T_SCENE_F + 9, timeSec));
+        camPos.set(Math.sin(timeSec * 0.09) * 0.85, lerp(2.35, 3.1, p), lerp(8.6, 12.6, p));
+        camTarget.set(0, lerp(1.85, 2.65, p), -3.5 * p);
+      }
+
+      camera.position.lerp(camPos, 1 - Math.exp(-dt * 2.8));
+      camera.lookAt(camTarget);
+
+      // -----------------------------------------------------------------------
+      // Typography & Contrast Veil Triggers
+      // -----------------------------------------------------------------------
+      // Scene A line
+      const showA = timeSec >= 2.2 && timeSec <= 9.8;
+      textA.classList.toggle('visible', showA);
+
+      // Scene E Nepali love message
+      const showE = timeSec >= 51.0 && timeSec <= 63.2;
+      textE.classList.toggle('visible', showE);
+
+      // Darken veil subtly during Scene E & F for crisp contrast
+      cinemaVeil.style.opacity = (showE || timeSec >= 64.5) ? '1' : '0';
+
+      // Scene F sequential New Year reveal
+      const showF = timeSec >= 64.5;
+      textF.classList.toggle('visible', showF);
+      nyLines[0].classList.toggle('visible', timeSec >= 65.2);
+      nyLines[1].classList.toggle('visible', timeSec >= 67.2);
+      nyLines[2].classList.toggle('visible', timeSec >= 69.5);
+      nyLines[3].classList.toggle('visible', timeSec >= 71.8);
+      nyLines[4].classList.toggle('visible', timeSec >= 74.0);
+      nyLines[5].classList.toggle('visible', timeSec >= 76.8);
+
+      // Fireworks active throughout Scene F
+      updateFireworks(dt, timeSec >= 64.2);
+
+      // Progress bar & active scene dot
+      progressFill.style.width = `${clamp((timeSec / T_TOTAL) * 100, 0, 100)}%`;
+      const sceneTimes = [T_SCENE_A, T_SCENE_B, T_SCENE_C, T_SCENE_D, T_SCENE_E, T_SCENE_F];
+      let activeIdx = 0;
+      for (let i = 0; i < sceneTimes.length; i++) {
+        if (timeSec >= sceneTimes[i]) activeIdx = i;
+      }
+      sceneDots.forEach((d, idx) => d.classList.toggle('current', idx === activeIdx));
+    }
+
+    // -------------------------------------------------------------------------
+    // Main Render Loop
+    // -------------------------------------------------------------------------
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Ambient garden life runs even behind the intro screen
+      cloudGroup.children.forEach(c => {
+        c.position.x = c.userData.baseX + Math.sin(elapsed * 0.05 + c.userData.speed) * 4;
+      });
+
+      const ffArr = fireflies.geometry.attributes.position.array;
+      for (let i = 0; i < fireflyCount; i++) {
+        const d = ffData[i];
+        ffArr[i * 3] = d.bx + Math.sin(elapsed * d.speed + d.phase) * 0.55;
+        ffArr[i * 3 + 1] = d.by + Math.cos(elapsed * d.speed * 0.8 + d.phase) * 0.35;
+      }
+      fireflies.geometry.attributes.position.needsUpdate = true;
+
+      petals.forEach(p => {
+        p.position.x += p.userData.vx * dt + Math.sin(elapsed + p.userData.phase) * 0.004;
+        p.position.y += p.userData.vy * dt;
+        p.rotation.x += p.userData.rotX * dt;
+        p.rotation.y += p.userData.rotY * dt;
+        if (p.position.y < -0.2 || p.position.x < -8) {
+          p.position.y = 5.5 + Math.random() * 2;
+          p.position.x = 6 + Math.random() * 4;
+        }
+      });
+
+      if (started) {
+        t += dt;
+        updateStory(t, dt);
+      } else {
+        // Gentle idle camera framing before the user taps to begin
+        camera.position.set(0, 2.2, 13.5);
+        camera.lookAt(0, 1.3, 0);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
+    });
+
+    window.onload = function () {
+      animate();
+    };
+  })();
+  </script>
+</body>
+</html>
+```
